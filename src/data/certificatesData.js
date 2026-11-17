@@ -8,6 +8,8 @@ import certificate7 from "../assets/certificates/Introduction to RDBMS_page-0001
 import certificate8 from "../assets/certificates/PSG College Certificate (1)_rotated_cropped_page-0001.jpg";
 import certificate9 from "../assets/certificates/Embedded System EXPO 2K26_page-0001.jpg";
 
+const LINKEDIN_CERTS_BASE = "https://www.linkedin.com/in/sathasivamb/details/certifications/";
+
 export const certificatesList = [
   {
     id: "certificate1",
@@ -21,6 +23,7 @@ export const certificatesList = [
     desc: "A comprehensive deep-dive into semantic HTML5 syntax, page structuring, DOM tree hierarchy, accessibility standards (a11y), and web compliance. Gained practical experience designing clean, well-formed document structures foundational for modern web applications.",
     skills: ["HTML5", "Semantic Markup", "Web Accessibility", "DOM Structure"],
     link: "https://drive.google.com/file/d/1Tp6h5sKhymQbzounIxZgj6pVS6FTMpPZ/view?usp=sharing",
+    linkedinUrl: LINKEDIN_CERTS_BASE,
   },
   {
     id: "certificate2",
@@ -34,6 +37,7 @@ export const certificatesList = [
     desc: "Explores core CSS3 principles, box model mechanics, styling rules, specificity, selectors, color models, typography, and page layout strategies. Focused on crafting aesthetically pleasing, visually coherent user interfaces.",
     skills: ["CSS3", "Box Model", "Selectors & Specificity", "Typography", "Visual Styling"],
     link: "https://drive.google.com/file/d/1hz4LonrcT02sTFfeqqPbvCqy0-ZIrZhO/view?usp=sharing",
+    linkedinUrl: LINKEDIN_CERTS_BASE,
   },
   {
     id: "certificate3",
@@ -47,6 +51,7 @@ export const certificatesList = [
     desc: "Mastery of fluid grids, CSS media queries, responsive images, Flexbox, and CSS Grid layouts. Focused on creating adaptive layouts that render seamlessly across mobile, tablet, and widescreen viewports.",
     skills: ["Responsive Web Design", "Media Queries", "Flexbox", "CSS Grid", "Cross-Device Testing"],
     link: "https://drive.google.com/file/d/1qLLT05YMe3qB1z79VhMzV3dfV0VaCJ5X/view?usp=sharing",
+    linkedinUrl: LINKEDIN_CERTS_BASE,
   },
   {
     id: "certificate4",
@@ -60,6 +65,7 @@ export const certificatesList = [
     desc: "Covers client-side scripting fundamentals, DOM querying and manipulation, event-driven programming, input validation, and asynchronous behavior. Applied JavaScript to create dynamic, interactive user experiences.",
     skills: ["JavaScript", "DOM Manipulation", "Event Handling", "Form Validation", "Dynamic UI"],
     link: "https://drive.google.com/file/d/1jjWGuBUQfbzjHrFkTEVA39LRRspGqKOs/view?usp=sharing",
+    linkedinUrl: LINKEDIN_CERTS_BASE,
   },
   {
     id: "certificate5",
@@ -73,6 +79,7 @@ export const certificatesList = [
     desc: "The comprehensive capstone project combining HTML5, CSS3, responsive layout patterns, and JavaScript interactivity. Designed and deployed an end-to-end accessible web portfolio adhering to strict W3C standards with a perfect 100% evaluation score.",
     skills: ["Full Project Lifecycle", "Accessible UI", "Standards Compliance", "Deployment"],
     link: "https://drive.google.com/file/d/1_A9MbcWRFaoeVLrWEwSxRoANcJXZ6th9/view?usp=sharing",
+    linkedinUrl: LINKEDIN_CERTS_BASE,
   },
   {
     id: "certificate6",
@@ -86,6 +93,7 @@ export const certificatesList = [
     desc: "Full specialization credential awarded after successfully finishing all 5 coursework modules and capstone project from the University of Michigan, validating comprehensive competencies in frontend web development.",
     skills: ["HTML5", "CSS3", "JavaScript", "Responsive Design", "Portfolio Engineering"],
     link: "https://drive.google.com/file/d/1mTkfDt0owbpkYfbyeMONgF1iFSQ6kc-8/view?usp=sharing",
+    linkedinUrl: LINKEDIN_CERTS_BASE,
   },
   {
     id: "certificate7",
@@ -99,6 +107,7 @@ export const certificatesList = [
     desc: "Focused on relational database management system concepts, entity-relationship modeling, schema design, primary/foreign key constraints, and SQL queries for data definition and manipulation.",
     skills: ["RDBMS", "SQL", "Database Design", "Relational Modeling", "Data Integrity"],
     link: "https://drive.google.com/file/d/1PGdrU48gpee97ehlf5Qwui5AYRtE7yUF/view?usp=sharing",
+    linkedinUrl: LINKEDIN_CERTS_BASE,
   },
   {
     id: "certificate8",
@@ -112,6 +121,7 @@ export const certificatesList = [
     desc: "Authored and presented a technical paper exploring the architecture, natural language processing mechanisms, and guest engagement workflows of AI-driven conversational bots within modern hospitality infrastructure.",
     skills: ["AI Systems", "NLP Concepts", "Paper Presentation", "Technical Research"],
     link: "https://drive.google.com/file/d/1V1AUFwSuUw85tF1dSDKiUFjrVcnotIBw/view?usp=sharing",
+    linkedinUrl: LINKEDIN_CERTS_BASE,
   },
   {
     id: "certificate9",
@@ -125,6 +135,7 @@ export const certificatesList = [
     desc: "Participated and showcased practical hardware-software integrated prototypes at the college-wide technical exhibition, working with embedded systems architecture and microcontrollers.",
     skills: ["Embedded Systems", "Hardware-Software Integration", "Prototyping", "Technical Demo"],
     link: "https://drive.google.com/file/d/1pyMQxDuJi0qC5xnsUQkj9IxviHXPfrbX/view?usp=sharing",
+    linkedinUrl: LINKEDIN_CERTS_BASE,
   },
 ];
 
