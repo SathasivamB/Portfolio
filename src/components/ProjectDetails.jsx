@@ -1,5 +1,6 @@
 import React from "react";
 import { useParams, Link } from "react-router-dom";
+import { usePortfolio } from "../context/PortfolioContext";
 import leftArrow from "../assets/arrow-right.png";
 import share from "../assets/share (1).png";
 import github from "../assets/github.png";
@@ -86,7 +87,8 @@ const projectData = {
 
 const ProjectDetails = () => {
   const { id } = useParams();
-  const project = projectData[id];
+  const { projects } = usePortfolio();
+  const project = projects.find((p) => p.id === id) || projectData[id];
 
   if (!project) {
     return (

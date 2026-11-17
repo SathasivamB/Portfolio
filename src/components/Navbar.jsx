@@ -22,6 +22,12 @@ const Navbar = ({ toggleMenu }) => {
                     >
                         Home
                     </NavLink>
+                    <NavLink 
+                        to="/guestbook" 
+                        className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+                    >
+                        Guestbook
+                    </NavLink>
                     <a 
                         href="https://www.linkedin.com/in/sathasivamb/" 
                         className="nav-link linkedIn" 

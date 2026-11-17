@@ -1,0 +1,266 @@
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { certificatesList } from '../data/certificatesData';
+
+const PortfolioContext = createContext();
+
+const INITIAL_PROJECTS = [
+  {
+    id: 'online_cliipboard',
+    title: 'Online Cliipboard',
+    tagline: 'Secure Cross-Device File Transfer',
+    desc: 'Online Cliipboard is a full-stack web application that enables users to upload any type of file — images, ZIP archives, PDFs, videos, documents, and more.',
+    desc2: 'Online Cliipboard allows quick and seamless transfer of files between devices without requiring account login. Featuring an intuitive user interface, real-time upload progress indicators, and instant retrieval via secure numeric passcodes.',
+    tech: ['React.js', 'Tailwind CSS', 'Axios', 'Node.js', 'Express.js', 'Multer', 'CORS'],
+    features: [
+      'Supports upload of any file type like images, PDFs, ZIPs, videos, and documents.',
+      'Generates a simple numeric ID for every uploaded file.',
+      'Allows anyone with the ID to retrieve and download the exact file.',
+      'Shows real-time upload progress to the user.',
+      'Preserves the original file name and extension during download.'
+    ],
+    challenges: [
+      'Setting up CORS so frontend and backend could communicate properly.',
+      'Keeping the original file name and extension during file download.',
+      'Handling large file uploads without causing memory issues.',
+      'Preventing the browser’s default behavior during drag-and-drop.'
+    ],
+    learnings: [
+      'Learned how to connect a React frontend with an Express backend.',
+      'Understood the complete file upload and download process.',
+      'Learned to use Multer for handling file uploads on the server.',
+      'Improved React state management using useState and useRef.'
+    ],
+    links: 'https://onlinecliipboard.web.app',
+    github: 'https://github.com/SathasivamB/onlineclipboard'
+  },
+  {
+    id: 'portfolio',
+    title: 'Portfolio | Sathasivam B',
+    tagline: 'Modern Developer Showcase & CMS',
+    desc: 'A dynamic portfolio showcasing my projects, skills, and contributions using the latest web technologies.',
+    desc2: 'My personal portfolio is built to highlight my journey as a developer. It features clean single-page navigation, certificate verification, responsive design, an integrated contact system, and an interactive CMS & Guestbook.',
+    tech: ['React.js', 'Custom CSS', 'React Router', 'EmailJS', 'Vercel', 'GitHub'],
+    features: [
+      'Responsive design that works on mobile, tablet, and desktop.',
+      'Sections for About, Projects, Skills, Certificates, Education, and Contact.',
+      'Interactive Guestbook with simulated OAuth for recruiter endorsements.',
+      'Admin CMS Dashboard for managing projects and viewing contact messages.',
+      'Smooth single-page navigation without full page reloads.'
+    ],
+    challenges: [
+      'Making the website fully responsive across different screen sizes.',
+      'Organizing content clearly without making the UI cluttered.',
+      'Optimizing images and assets for fast loading.',
+      'Ensuring smooth navigation and user experience.'
+    ],
+    learnings: [
+      'Improved frontend development skills using React.js and CSS.',
+      'Learned how to design clean and user-friendly UI/UX.',
+      'Gained experience in making responsive layouts.',
+      'Understood how to deploy websites with Vercel and CI/CD.'
+    ],
+    links: 'https://satha-portfolio.web.app/',
+    github: 'https://github.com/SathasivamB/Portfolio'
+  }
+];
+
+const INITIAL_MESSAGES = [
+  {
+    id: 'msg-1',
+    name: 'Priya Sharma',
+    email: 'priya.techlead@example.com',
+    message: 'Loved your Online Cliipboard project! We have an opening for a Frontend Developer role. Let me know if you are open to opportunities.',
+    timestamp: '2026-11-15T10:30:00Z',
+    read: false
+  },
+  {
+    id: 'msg-2',
+    name: 'Alex Johnson',
+    email: 'alex.j@devcommunity.org',
+    message: 'Great clean UI on your portfolio. Would love to collaborate on open-source React projects with you.',
+    timestamp: '2026-11-12T16:45:00Z',
+    read: true
+  }
+];
+
+const INITIAL_GUESTBOOK = [
+  {
+    id: 'gb-1',
+    name: 'Vikram Sundaram',
+    role: 'Senior Engineering Manager',
+    company: 'TechCorp',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Vikram',
+    message: 'Impressive attention to detail on the responsive layouts and certificate credentials. Keep up the high standard of work, Satha!',
+    timestamp: '2026-11-16T14:20:00Z',
+    badge: 'Peer Endorsement'
+  },
+  {
+    id: 'gb-2',
+    name: 'Sarah Chen',
+    role: 'Frontend Architect',
+    company: 'DevFlow Systems',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah',
+    message: 'Clean code structure and solid component architecture. Online Cliipboard solves a real friction point.',
+    timestamp: '2026-11-14T09:15:00Z',
+    badge: 'Verified Developer'
+  }
+];
+
+export const PortfolioProvider = ({ children }) => {
+  // Projects State
+  const [projects, setProjects] = useState(() => {
+    try {
+      const saved = localStorage.getItem('satha_projects');
+      return saved ? JSON.parse(saved) : INITIAL_PROJECTS;
+    } catch {
+      return INITIAL_PROJECTS;
+    }
+  });
+
+  // Messages Inbox State
+  const [messages, setMessages] = useState(() => {
+    try {
+      const saved = localStorage.getItem('satha_messages');
+      return saved ? JSON.parse(saved) : INITIAL_MESSAGES;
+    } catch {
+      return INITIAL_MESSAGES;
+    }
+  });
+
+  // Guestbook State
+  const [guestbook, setGuestbook] = useState(() => {
+    try {
+      const saved = localStorage.getItem('satha_guestbook');
+      return saved ? JSON.parse(saved) : INITIAL_GUESTBOOK;
+    } catch {
+      return INITIAL_GUESTBOOK;
+    }
+  });
+
+  // Certificates State
+  const [certificates, setCertificates] = useState(() => {
+    try {
+      const saved = localStorage.getItem('satha_certificates');
+      return saved ? JSON.parse(saved) : certificatesList;
+    } catch {
+      return certificatesList;
+    }
+  });
+
+  // Sync to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem('satha_projects', JSON.stringify(projects));
+    } catch (e) {
+      console.error(e);
+    }
+  }, [projects]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('satha_messages', JSON.stringify(messages));
+    } catch (e) {
+      console.error(e);
+    }
+  }, [messages]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('satha_guestbook', JSON.stringify(guestbook));
+    } catch (e) {
+      console.error(e);
+    }
+  }, [guestbook]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('satha_certificates', JSON.stringify(certificates));
+    } catch (e) {
+      console.error(e);
+    }
+  }, [certificates]);
+
+  // Project Actions
+  const addProject = (newProject) => {
+    const slug = newProject.title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/(^_|_$)/g, '');
+    const projectWithId = {
+      ...newProject,
+      id: newProject.id || slug || 'project_' + Date.now(),
+      features: Array.isArray(newProject.features) ? newProject.features : (newProject.features || '').split('\n').filter(Boolean),
+      challenges: Array.isArray(newProject.challenges) ? newProject.challenges : (newProject.challenges || '').split('\n').filter(Boolean),
+      learnings: Array.isArray(newProject.learnings) ? newProject.learnings : (newProject.learnings || '').split('\n').filter(Boolean),
+      tech: Array.isArray(newProject.tech) ? newProject.tech : (newProject.tech || '').split(',').map(s => s.trim()).filter(Boolean)
+    };
+    setProjects(prev => [projectWithId, ...prev]);
+    return projectWithId;
+  };
+
+  const deleteProject = (id) => {
+    setProjects(prev => prev.filter(p => p.id !== id));
+  };
+
+  // Message Actions
+  const addMessage = (msg) => {
+    const newMsg = {
+      id: 'msg-' + Date.now(),
+      ...msg,
+      timestamp: new Date().toISOString(),
+      read: false
+    };
+    setMessages(prev => [newMsg, ...prev]);
+    return newMsg;
+  };
+
+  const markMessageAsRead = (id) => {
+    setMessages(prev => prev.map(m => m.id === id ? { ...m, read: true } : m));
+  };
+
+  const deleteMessage = (id) => {
+    setMessages(prev => prev.filter(m => m.id !== id));
+  };
+
+  // Guestbook Actions
+  const addGuestbookEntry = (entry) => {
+    const newEntry = {
+      id: 'gb-' + Date.now(),
+      ...entry,
+      timestamp: new Date().toISOString(),
+      avatar: entry.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(entry.name || 'visitor')}`
+    };
+    setGuestbook(prev => [newEntry, ...prev]);
+    return newEntry;
+  };
+
+  const deleteGuestbookEntry = (id) => {
+    setGuestbook(prev => prev.filter(g => g.id !== id));
+  };
+
+  return (
+    <PortfolioContext.Provider
+      value={{
+        projects,
+        addProject,
+        deleteProject,
+        messages,
+        addMessage,
+        markMessageAsRead,
+        deleteMessage,
+        guestbook,
+        addGuestbookEntry,
+        deleteGuestbookEntry,
+        certificates,
+        setCertificates
+      }}
+    >
+      {children}
+    </PortfolioContext.Provider>
+  );
+};
+
+export const usePortfolio = () => {
+  const context = useContext(PortfolioContext);
+  if (!context) {
+    throw new Error('usePortfolio must be used within a PortfolioProvider');
+  }
+  return context;
+};

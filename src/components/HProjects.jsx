@@ -1,8 +1,11 @@
 import React from 'react'
 import rightArrow from '../assets/arrow-right.png'
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom'
+import { usePortfolio } from '../context/PortfolioContext'
 
 const HProjects = () => {
+    const { projects } = usePortfolio();
+
     return (
         <div className='section'>
             <div className="content">
@@ -10,25 +13,33 @@ const HProjects = () => {
                 <h2 className="h2" style={{ marginBottom: "10px" }}>A lot of ideas, turned into real products!</h2>
 
                 <div className="projects" style={{ marginBottom: "50px" }}>
-                    <div className="project-box">
-                        <Link to='/projects/online_cliipboard'>
-                            <h2 style={{ marginBottom: "15px" }}>Online Cliipboard | Secure File Transfer</h2>
-                            <p className='p' style={{ lineHeight: "20px", marginBottom: "8px" }}>
-                                A full-stack file sharing application with instant numeric retrieval codes, progress tracking, and multi-format support built with React, Node.js, Express, and Multer.
-                            </p>
-                            <p className='p learn-more'>Learn More &rarr;</p>
-                        </Link>
-                    </div>
-
-                    <div className="project-box">
-                        <Link to='/projects/portfolio'>
-                            <h2 style={{ marginBottom: "15px" }}>Portfolio | Sathasivam B</h2>
-                            <p className='p' style={{ lineHeight: "20px", marginBottom: "8px" }}>
-                                A modern developer portfolio showcasing projects, academic achievements, verified credentials, and interactive contact messaging.
-                            </p>
-                            <p className='p learn-more'>Learn More &rarr;</p>
-                        </Link>
-                    </div>
+                    {projects.map((project) => (
+                        <div className="project-box" key={project.id}>
+                            <Link to={`/projects/${project.id}`}>
+                                <h2 style={{ marginBottom: "12px" }}>
+                                    {project.title} {project.tagline && `| ${project.tagline}`}
+                                </h2>
+                                <p className='p' style={{ lineHeight: "22px", marginBottom: "12px", fontSize: "15px" }}>
+                                    {project.desc}
+                                </p>
+                                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
+                                    {(project.tech || []).slice(0, 4).map((t, idx) => (
+                                        <span key={idx} style={{ fontSize: '11px', background: '#f3e8ff', color: '#6d28d9', padding: '3px 8px', borderRadius: '10px', fontWeight: '500' }}>
+                                            {t}
+                                        </span>
+                                    ))}
+                                    {(project.tech || []).length > 4 && (
+                                        <span style={{ fontSize: '11px', color: '#9ca3af', alignSelf: 'center' }}>
+                                            +{project.tech.length - 4} more
+                                        </span>
+                                    )}
+                                </div>
+                                <p className='p learn-more' style={{ fontSize: '14px', fontWeight: '600', color: '#7c3aed' }}>
+                                    Learn More &rarr;
+                                </p>
+                            </Link>
+                        </div>
+                    ))}
                 </div>
 
                 <div className='about-next-page'>

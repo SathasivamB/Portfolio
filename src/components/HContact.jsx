@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { usePortfolio } from '../context/PortfolioContext'
 import emailjs from '@emailjs/browser'
 import rightArrow from '../assets/arrow-right.png'
 import { ToastContainer, toast } from 'react-toastify'
@@ -7,11 +8,26 @@ import 'react-toastify/dist/ReactToastify.css'
 
 const HContact = () => {
     const form = useRef();
+    const { addMessage } = usePortfolio();
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const sendEmail = (e) => {
         e.preventDefault();
         setIsSubmitting(true);
+
+        const formData = new FormData(form.current);
+        const username = formData.get('username') || '';
+        const email = formData.get('email') || '';
+        const messageText = formData.get('message') || '';
+
+        // Store in local admin inbox
+        if (addMessage) {
+            addMessage({
+                name: username,
+                email: email,
+                message: messageText
+            });
+        }
 
         const serviceId = (typeof process !== 'undefined' && process.env?.REACT_APP_EMAILJS_SERVICE_ID) ||
             (typeof import.meta !== 'undefined' && import.meta.env?.VITE_EMAILJS_SERVICE_ID) ||

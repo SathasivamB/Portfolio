@@ -1,5 +1,6 @@
 import React from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 import share from '../assets/share.png'
 
 const navSections = [
@@ -9,10 +10,12 @@ const navSections = [
   { path: '/projects', label: 'Projects' },
   { path: '/skills-tools', label: 'Skills & Tools' },
   { path: '/education', label: 'Education' },
+  { path: '/guestbook', label: 'Guestbook' },
   { path: '/contact', label: 'Contact' },
 ];
 
 const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
+  const { currentUser, isAdmin } = useAuth();
   const closeMenu = () => setIsMenuOpen(false);
 
   return (
@@ -67,6 +70,17 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
               </li>
             ))}
           </ul>
+
+          <div style={{ marginTop: '25px', paddingTop: '15px', borderTop: '1px solid #e5e7eb' }}>
+            <NavLink
+              to={isAdmin ? '/admin' : '/login'}
+              className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
+              onClick={closeMenu}
+              style={{ fontSize: '14px', color: '#6b7280' }}
+            >
+              {isAdmin ? '⚙️ Admin CMS' : (currentUser ? `👤 ${currentUser.name.split(' ')[0]}` : '🔒 Portal Login')}
+            </NavLink>
+          </div>
         </div>
       </div>
     </aside>
