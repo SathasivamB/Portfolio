@@ -2,7 +2,6 @@ import React from "react";
 import { useParams, Link } from "react-router-dom";
 import leftArrow from "../assets/arrow-right.png";
 import share from "../assets/share (1).png";
-import dot from "../assets/dot.png";
 import github from "../assets/github.png";
 
 const projectData = {
@@ -128,10 +127,10 @@ const ProjectDetails = () => {
         <div className="project-features">
           <div className="project-boxs">
             <h2>Features</h2>
-            <ul style={{ paddingLeft: 0, marginTop: "12px" }}>
+            <ul style={{ paddingLeft: 0, marginTop: "12px", listStyle: "none" }}>
               {project.features.map((f, i) => (
-                <li key={i} style={{ display: "flex", alignItems: "flex-start", gap: "8px", marginBottom: "10px" }}>
-                  <img src={dot} alt="" style={{ marginTop: "6px" }} />
+                <li key={i} style={{ display: "flex", alignItems: "flex-start", gap: "10px", marginBottom: "12px", lineHeight: "1.6" }}>
+                  <span className="project-bullet" aria-hidden="true" />
                   <span>{f}</span>
                 </li>
               ))}
@@ -140,10 +139,10 @@ const ProjectDetails = () => {
 
           <div className="project-boxs">
             <h2>Challenges</h2>
-            <ul style={{ paddingLeft: 0, marginTop: "12px" }}>
+            <ul style={{ paddingLeft: 0, marginTop: "12px", listStyle: "none" }}>
               {project.challenges.map((c, i) => (
-                <li key={i} style={{ display: "flex", alignItems: "flex-start", gap: "8px", marginBottom: "10px" }}>
-                  <img src={dot} alt="" style={{ marginTop: "6px" }} />
+                <li key={i} style={{ display: "flex", alignItems: "flex-start", gap: "10px", marginBottom: "12px", lineHeight: "1.6" }}>
+                  <span className="project-bullet" aria-hidden="true" />
                   <span>{c}</span>
                 </li>
               ))}
@@ -152,10 +151,10 @@ const ProjectDetails = () => {
 
           <div className="project-boxs">
             <h2>Learnings</h2>
-            <ul style={{ paddingLeft: 0, marginTop: "12px" }}>
+            <ul style={{ paddingLeft: 0, marginTop: "12px", listStyle: "none" }}>
               {project.learnings.map((l, i) => (
-                <li key={i} style={{ display: "flex", alignItems: "flex-start", gap: "8px", marginBottom: "10px" }}>
-                  <img src={dot} alt="" style={{ marginTop: "6px" }} />
+                <li key={i} style={{ display: "flex", alignItems: "flex-start", gap: "10px", marginBottom: "12px", lineHeight: "1.6" }}>
+                  <span className="project-bullet" aria-hidden="true" />
                   <span>{l}</span>
                 </li>
               ))}
@@ -166,11 +165,11 @@ const ProjectDetails = () => {
             <h2>Links</h2>
             <div
               className="project-buttons"
-              style={{ display: "flex", alignItems: "center", gap: "15px", marginTop: "15px" }}
+              style={{ display: "flex", alignItems: "center", gap: "15px", marginTop: "15px", flexWrap: "wrap" }}
             >
               {project.links && (
                 <a href={project.links} target="_blank" rel="noopener noreferrer">
-                  <button className="link" style={{ fontWeight: "bold" }}>
+                  <button className="link">
                     Live Demo <img src={share} alt="" />
                   </button>
                 </a>
@@ -178,7 +177,7 @@ const ProjectDetails = () => {
 
               {project.github && (
                 <a href={project.github} target="_blank" rel="noopener noreferrer">
-                  <button className="link" style={{ fontWeight: "bold" }}>
+                  <button className="link">
                     <img src={github} alt="" /> GitHub
                   </button>
                 </a>

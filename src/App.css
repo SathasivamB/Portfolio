@@ -457,40 +457,64 @@ a {
   gap: 50px;
 }
 
+.project-bullet {
+  width: 8px;
+  height: 8px;
+  min-width: 8px;
+  max-width: 8px;
+  border-radius: 50%;
+  background-color: #7c3aed;
+  margin-top: 8px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
 .features {
   display: flex;
   width: 100%;
   gap: 10px;
 }
 
-.features img {
-  width: 20px;
-  height: 20px;
-  margin-top: 10px;
+.features img,
+.project-boxs li img {
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  max-width: 14px !important;
+  object-fit: contain;
+  margin-top: 6px;
+  flex-shrink: 0;
 }
 
 .project-boxs ul {
-  margin: 15px;
-  line-height: 40px;
+  margin: 15px 0;
+  line-height: 28px;
 }
 
 .link {
   align-items: center;
   text-align: center;
-  display: flex;
-  height: 40px;
-  padding: 20px;
-  border-radius: 50px;
-  margin: 15px;
-  border: none;
+  display: inline-flex;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 24px;
+  border: 1.5px solid #e5e7eb;
   outline: none;
-  font-size: 16px;
+  font-size: 15px;
+  font-weight: 600;
   gap: 8px;
   cursor: pointer;
-  background: transparent;
-  box-shadow: 1px 1px 11px black;
-  color: black;
-  transition: all 0.3s ease-in-out;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  color: #1f2937;
+  transition: all 0.25s ease-in-out;
+}
+
+.link:hover {
+  transform: translateY(-2px);
+  border-color: #7c3aed;
+  color: #7c3aed;
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.18);
 }
 
 .link img {
