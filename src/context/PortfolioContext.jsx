@@ -160,7 +160,9 @@ export const PortfolioProvider = ({ children }) => {
   // Vercel Token & Sync State
   const [vercelToken, setVercelTokenState] = useState(() => {
     try {
-      return localStorage.getItem('satha_vercel_token') || '';
+      const fromEnv = (typeof process !== 'undefined' && process.env?.REACT_APP_VERCEL_TOKEN) ||
+                      (typeof import.meta !== 'undefined' && import.meta.env?.VITE_VERCEL_TOKEN) || '';
+      return localStorage.getItem('satha_vercel_token') || fromEnv || '';
     } catch {
       return '';
     }
