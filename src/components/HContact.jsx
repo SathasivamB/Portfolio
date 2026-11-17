@@ -1,51 +1,52 @@
-import React, { useRef } from 'react'
+import React, { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import emailjs from '@emailjs/browser'
 import rightArrow from '../assets/arrow-right.png'
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { ToastContainer, toast } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 
 const HContact = () => {
-
     const form = useRef();
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const sendEmail = (e) => {
         e.preventDefault();
+        setIsSubmitting(true);
 
-        emailjs.sendForm(
-            'service_f0wz497',
-            'template_xe1hyrp',
-            form.current,
-            'E8Qn_Gnb3vOIWZ43j'
-        )
+        const serviceId = (typeof process !== 'undefined' && process.env?.REACT_APP_EMAILJS_SERVICE_ID) ||
+            (typeof import.meta !== 'undefined' && import.meta.env?.VITE_EMAILJS_SERVICE_ID) ||
+            'service_f0wz497';
+
+        const templateId = (typeof process !== 'undefined' && process.env?.REACT_APP_EMAILJS_TEMPLATE_ID) ||
+            (typeof import.meta !== 'undefined' && import.meta.env?.VITE_EMAILJS_TEMPLATE_ID) ||
+            'template_xe1hyrp';
+
+        const publicKey = (typeof process !== 'undefined' && process.env?.REACT_APP_EMAILJS_PUBLIC_KEY) ||
+            (typeof import.meta !== 'undefined' && import.meta.env?.VITE_EMAILJS_PUBLIC_KEY) ||
+            'E8Qn_Gnb3vOIWZ43j';
+
+        emailjs.sendForm(serviceId, templateId, form.current, publicKey)
             .then((result) => {
-                console.log(result.text);
                 toast.success("Message sent successfully!", {
-                  position: "top-right",
-                  autoClose: 3000,
-                  hideProgressBar: false,
-                  closeOnClick: true,
-                  pauseOnHover: true,
-                  draggable: true,
-                  progress: undefined,
+                    position: "top-right",
+                    autoClose: 3000,
                 });
-            }, (error) => {
-                console.log(error.text);
-                toast.error("Failed to send message", {
-                  position: "top-right",
-                  autoClose: 3000,
-                  hideProgressBar: false,
-                  closeOnClick: true,
-                  pauseOnHover: true,
-                  draggable: true,
-                  progress: undefined,
+                form.current?.reset();
+            })
+            .catch((error) => {
+                console.error("Email send failed:", error);
+                toast.error("Failed to send message. Please try again or reach out on LinkedIn.", {
+                    position: "top-right",
+                    autoClose: 3500,
                 });
             })
-
-        e.target.reset();
+            .finally(() => {
+                setIsSubmitting(false);
+            });
     }
 
     const handleReset = () => {
-        window.location.reload();
+        form.current?.reset();
     }
 
     return (
@@ -55,7 +56,7 @@ const HContact = () => {
                 <h1 className="h1">Contact</h1>
                 <h2 className="h2">Get in touch before I write another line of code!</h2>
 
-                <form action="" ref={form} onSubmit={sendEmail}>
+                <form ref={form} onSubmit={sendEmail}>
                     <div className="input">
                         <p className="p">Name<span style={{ color: "red" }}>*</span></p>
                         <div className="input-box">
@@ -65,33 +66,51 @@ const HContact = () => {
                     <div className="input">
                         <p className="p">Email<span style={{ color: "red" }}>*</span></p>
                         <div className="input-box">
-                            <input type="text" placeholder='Where can I reach you back?' name='email' required />
+                            <input type="email" placeholder='Where can I reach you back?' name='email' required />
                         </div>
                     </div>
                     <div className="input">
                         <p className="p">Message<span style={{ color: "red" }}>*</span></p>
                         <div className="input-box">
-                            <input type="text" placeholder='Your words, my inbox.' name='message' required />
+                            <textarea
+                                placeholder='Your words, my inbox.'
+                                name='message'
+                                required
+                                style={{
+                                    width: "100%",
+                                    height: "100%",
+                                    border: "none",
+                                    outline: "none",
+                                    padding: "15px",
+                                    fontSize: "16px",
+                                    resize: "vertical",
+                                    fontFamily: "inherit"
+                                }}
+                            />
                         </div>
                     </div>
 
-                    <div className="submit">
-                        <button type='submit'>Submit</button>
+                    <div style={{ display: "flex", gap: "15px", alignItems: "center" }}>
+                        <div className="submit">
+                            <button type='submit' disabled={isSubmitting}>
+                                {isSubmitting ? 'Sending...' : 'Submit'}
+                            </button>
+                        </div>
+
+                        <div className="reset" onClick={handleReset} style={{ cursor: "pointer" }}>
+                            <button type='button'>Reset</button>
+                        </div>
                     </div>
                 </form>
 
-                <div className="reset" onClick={handleReset}>
-                    <button>Reset</button>
-                </div>
-
                 <div className='about-next-page' style={{ marginTop: "50px" }}>
-                    <a href="/education">
+                    <Link to="/education">
                         <button><img src={rightArrow} alt="" className='leftarrow' /> Education</button>
-                    </a>
+                    </Link>
                 </div>
             </div>
         </div>
     )
 }
 
-export default HContact
+export default HContact;

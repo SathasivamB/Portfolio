@@ -1,296 +1,121 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
-
-import certificate1 from "../assets/certificates/Introduction to HTML5.jpg";
-import certificate2 from "../assets/certificates/Inroduction to CSS3.jpg";
-import certificate3 from "../assets/certificates/Advanced Styling with Responsive Design.jpg";
-import certificate4 from "../assets/certificates/Interactivity with JavaScript.jpg";
-import certificate5 from "../assets/certificates/Web Design for Everybody Capstone_page-0001.jpg";
-import certificate6 from "../assets/certificates/Web Design for Everybody Basics of Web Development & Coding_page-0001.jpg";
-import certificate7 from "../assets/certificates/Introduction to RDBMS_page-0001.jpg";
-import certificate8 from "../assets/certificates/PSG College Certificate (1)_rotated_cropped_page-0001.jpg";
-import certificate9 from "../assets/certificates/Embedded System EXPO 2K26_page-0001.jpg";
-
+import { certificatesList } from "../data/certificatesData";
 import drive from "../assets/drive.png";
+import rightArrow from "../assets/arrow-right.png";
+
+const categories = ["All", "Web Development", "Database", "Events & Research"];
 
 const HCertificates = () => {
+  const [selectedCategory, setSelectedCategory] = useState("All");
+
+  const filtered = selectedCategory === "All"
+    ? certificatesList
+    : certificatesList.filter((c) => c.category === selectedCategory);
+
   return (
     <div className="section">
       <div className="content">
         <h1 className="h1">Certificates</h1>
         <h2 className="h2" style={{ marginBottom: "10px" }}>
-          My Achievements and Qualifications
+          Verified Achievements & Technical Qualifications
         </h2>
 
+        {/* Category Filters */}
+        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", margin: "15px 0 25px 0" }}>
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              style={{
+                padding: "8px 18px",
+                borderRadius: "20px",
+                border: "1px solid " + (selectedCategory === cat ? "#7c3aed" : "#ddd"),
+                background: selectedCategory === cat ? "#7c3aed" : "#fff",
+                color: selectedCategory === cat ? "#fff" : "#333",
+                cursor: "pointer",
+                fontWeight: "500",
+                fontSize: "14px",
+                transition: "all 0.2s ease"
+              }}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
         <div className="certificates" style={{ marginBottom: "50px" }}>
-          <div className="certificate-box">
-              <img src={certificate1} alt="Certificate" className="certificate-img" />
-              <h2 style={{ marginBottom: "15px" }}>
-                Introduction to HTML5 | University of Michigan (Coursera)
-              </h2>
-              <p
-                className="p"
-                style={{ lineHeight: "20px", marginBottom: "8px" }}
-              >
-                Completed: March 25, 2025 <br /> Grade Achieved: 98.26%
-              </p>
-              <div
-                className="project-buttons"
+          {filtered.map((cert) => (
+            <div className="certificate-box" key={cert.id}>
+              <Link to={`/certificates/${cert.id}`}>
+                <img
+                  src={cert.img}
+                  alt={cert.title}
+                  className="certificate-img"
+                  loading="lazy"
+                />
+              </Link>
+              <span
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  textAlign: "center",
-                  marginTop: "20px",
+                  alignSelf: "flex-start",
+                  fontSize: "12px",
+                  fontWeight: "600",
+                  color: "#6d28d9",
+                  background: "#f3e8ff",
+                  padding: "4px 10px",
+                  borderRadius: "12px",
+                  marginTop: "10px"
                 }}
               >
-                <a href="https://drive.google.com/file/d/1Tp6h5sKhymQbzounIxZgj6pVS6FTMpPZ/view?usp=sharing">
-                  <button className="link" style={{ fontWeight: "bold" }}>
-                    <img src={drive} alt="" style={{ width: "20px" }} /> Drive
-                    Link
-                  </button>
-                </a>
-              </div>
-          </div>
-
-          <div className="certificate-box">
-              <img src={certificate2} alt="Certificate" className="certificate-img" />
-              <h2 style={{ marginBottom: "15px" }}>
-                Introduction to CSS3 | University of Michigan (Coursera)
+                {cert.category}
+              </span>
+              <h2 style={{ margin: "10px 0 8px 0", fontSize: "18px" }}>
+                <Link to={`/certificates/${cert.id}`} style={{ color: "inherit" }}>
+                  {cert.title}
+                </Link>
               </h2>
-              <p
-                className="p"
-                style={{ lineHeight: "20px", marginBottom: "8px" }}
-              >
-                Completed: March 26, 2025 <br /> Grade Achieved: 94%
+              <p style={{ fontSize: "14px", color: "#666", marginBottom: "8px" }}>
+                {cert.institution}
               </p>
-              <div
-                className="project-buttons"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  textAlign: "center",
-                  marginTop: "20px",
-                }}
-              >
-                <a href="https://drive.google.com/file/d/1hz4LonrcT02sTFfeqqPbvCqy0-ZIrZhO/view?usp=sharing">
-                  <button className="link drive-link" style={{ fontWeight: "bold" }}>
-                    <img src={drive} alt="" style={{ width: "20px" }} /> Drive
-                    Link
-                  </button>
-                </a>
-              </div>
-          </div>
+              <p className="p" style={{ fontSize: "14px", lineHeight: "20px", marginBottom: "12px" }}>
+                {cert.completed && <>Completed: {cert.completed}<br /></>}
+                {cert.grade && <>Grade: {cert.grade}</>}
+              </p>
 
-          <div className="certificate-box">
-              <img src={certificate3} alt="Certificate" className="certificate-img" />
-              <h2 style={{ marginBottom: "15px" }}>
-                Advanced Styling with Responsive Design | University of Michigan
-                (Coursera)
-              </h2>
-              <p
-                className="p"
-                style={{ lineHeight: "20px", marginBottom: "8px" }}
-              >
-                Completed: June 10, 2025 <br /> Grade Achieved: 98.05%
-              </p>
               <div
                 className="project-buttons drive-link"
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  textAlign: "center",
-                  marginTop: "20px",
+                  gap: "10px",
+                  marginTop: "auto",
+                  paddingTop: "10px"
                 }}
               >
-                <a href="https://drive.google.com/file/d/1qLLT05YMe3qB1z79VhMzV3dfV0VaCJ5X/view?usp=sharing">
-                  <button className="link" style={{ fontWeight: "bold" }}>
-                    <img src={drive} alt="" style={{ width: "20px" }} /> Drive
-                    Link
+                <Link to={`/certificates/${cert.id}`}>
+                  <button className="link" style={{ fontWeight: "600", fontSize: "13px" }}>
+                    Details &rarr;
                   </button>
-                </a>
+                </Link>
+                {cert.link && (
+                  <a href={cert.link} target="_blank" rel="noopener noreferrer">
+                    <button className="link" style={{ fontWeight: "600", fontSize: "13px" }}>
+                      <img src={drive} alt="" style={{ width: "16px" }} /> Drive
+                    </button>
+                  </a>
+                )}
               </div>
-          </div>
+            </div>
+          ))}
+        </div>
 
-          <div className="certificate-box">
-              <img src={certificate4} alt="Certificate" className="certificate-img" />
-              <h2 style={{ marginBottom: "15px" }}>
-                Interactivity with JavaScript | University of Michigan
-                (Coursera)
-              </h2>
-              <p
-                className="p"
-                style={{ lineHeight: "20px", marginBottom: "8px" }}
-              >
-                Completed: May 27, 2025 <br /> Grade Achieved: 96.18%
-              </p>
-              <div
-                className="project-buttons drive-link"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  textAlign: "center",
-                  marginTop: "20px",
-                }}
-              >
-                <a href="https://drive.google.com/file/d/1jjWGuBUQfbzjHrFkTEVA39LRRspGqKOs/view?usp=sharing">
-                  <button className="link" style={{ fontWeight: "bold" }}>
-                    <img src={drive} alt="" style={{ width: "20px" }} /> Drive
-                    Link
-                  </button>
-                </a>
-              </div>
-          </div>
-
-          <div className="certificate-box">
-              <img src={certificate5} alt="Certificate" className="certificate-img" />
-              <h2 style={{ marginBottom: "15px" }}>
-                Web Design for Everybody Capstone | University of Michigan
-                (Coursera)
-              </h2>
-              <p
-                className="p"
-                style={{ lineHeight: "20px", marginBottom: "8px" }}
-              >
-                Completed: June 10, 2025 <br /> Grade Achieved: 100%
-              </p>
-              <div
-                className="project-buttons drive-link"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  textAlign: "center",
-                  marginTop: "20px",
-                }}
-              >
-                <a href="https://drive.google.com/file/d/1_A9MbcWRFaoeVLrWEwSxRoANcJXZ6th9/view?usp=sharing">
-                  <button className="link" style={{ fontWeight: "bold" }}>
-                    <img src={drive} alt="" style={{ width: "20px" }} /> Drive
-                    Link
-                  </button>
-                </a>
-              </div>
-          </div>
-
-          <div className="certificate-box">
-              <img src={certificate6} alt="Certificate" className="certificate-img" />
-              <h2 style={{ marginBottom: "15px" }}>
-                Web Design for Everybody: Basics of Web Development & Coding |
-                University of Michigan (Coursera)
-              </h2>
-              <p
-                className="p"
-                style={{ lineHeight: "20px", marginBottom: "8px" }}
-              >
-                Completed: June 10, 2025
-              </p>
-              <div
-                className="project-buttons drive-link"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  textAlign: "center",
-                  marginTop: "20px",
-                }}
-              >
-                <a href="https://drive.google.com/file/d/1mTkfDt0owbpkYfbyeMONgF1iFSQ6kc-8/view?usp=sharing">
-                  <button className="link" style={{ fontWeight: "bold" }}>
-                    <img src={drive} alt="" style={{ width: "20px" }} /> Drive
-                    Link
-                  </button>
-                </a>
-              </div>
-          </div>
-
-          <div className="certificate-box">
-              <img src={certificate7} alt="Certificate" className="certificate-img" />
-              <h2 style={{ marginBottom: "15px" }}>
-                Introduction to Relational Databases (RDBMS) | IBM (Coursera)
-              </h2>
-              <p
-                className="p"
-                style={{ lineHeight: "20px", marginBottom: "8px" }}
-              >
-                Completed: March 26, 2026 <br /> Grade Achieved: 86.80%
-              </p>
-              <div
-                className="project-buttons drive-link"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  textAlign: "center",
-                  marginTop: "20px",
-                }}
-              >
-                <a href="https://drive.google.com/file/d/1PGdrU48gpee97ehlf5Qwui5AYRtE7yUF/view?usp=sharing">
-                  <button className="link" style={{ fontWeight: "bold" }}>
-                    <img src={drive} alt="" style={{ width: "20px" }} /> Drive
-                    Link
-                  </button>
-                </a>
-              </div>
-          </div>
-
-          <div className="certificate-box">
-              <img src={certificate8} alt="Certificate" className="certificate-img" />
-              <h2 style={{ marginBottom: "15px" }}>
-                AI - Powered Chatbots In Hospitablity : Revoluationizing Guest
-                Experience | Paper Presentation | PSG College of Technology
-              </h2>
-              <p
-                className="p"
-                style={{ lineHeight: "20px", marginBottom: "8px" }}
-              >
-                Completed : January 29, 2025 <br /> Grade Achieved: Presented a
-                paper
-              </p>
-              <div
-                className="project-buttons drive-link"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  textAlign: "center",
-                  marginTop: "20px",
-                }}
-              >
-                <a href="https://drive.google.com/file/d/1V1AUFwSuUw85tF1dSDKiUFjrVcnotIBw/view?usp=sharing">
-                  <button className="link" style={{ fontWeight: "bold" }}>
-                    <img src={drive} alt="" style={{ width: "20px" }} /> Drive
-                    Link
-                  </button>
-                </a>
-              </div>
-          </div>
-
-          <div className="certificate-box">
-              <img src={certificate9} alt="Certificate" className="certificate-img" />
-              <h2 style={{ marginBottom: "15px" }}>
-                Embedded System EXPO 2K26 | EXPO | Sri Krishna Arts and Science
-                College
-              </h2>
-              <p
-                className="p"
-                style={{ lineHeight: "20px", marginBottom: "8px" }}
-              >
-                Completed : January 31, 2026 <br /> Grade Achieved: Participated
-                in the event
-              </p>
-              <div
-                className="project-buttons drive-link"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  textAlign: "center",
-                  marginTop: "20px",
-                }}
-              >
-                <a href="https://drive.google.com/file/d/1pyMQxDuJi0qC5xnsUQkj9IxviHXPfrbX/view?usp=sharing">
-                  <button className="link" style={{ fontWeight: "bold" }}>
-                    <img src={drive} alt="" style={{ width: "20px" }} /> Drive
-                    Link
-                  </button>
-                </a>
-              </div>
-          </div>
+        <div className='about-next-page'>
+          <Link to="/about">
+            <button><img src={rightArrow} alt="" className='leftarrow' /> About Me</button>
+          </Link>
+          <Link to="/projects">
+            <button>Projects <img src={rightArrow} alt="" /></button>
+          </Link>
         </div>
       </div>
     </div>

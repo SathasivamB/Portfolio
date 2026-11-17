@@ -1,5 +1,5 @@
 import React from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import leftArrow from "../assets/arrow-right.png";
 import share from "../assets/share (1).png";
 import dot from "../assets/dot.png";
@@ -10,7 +10,7 @@ const projectData = {
     title: "Online Cliipboard",
     desc: "Online Cliipboard is a full-stack web application that enables users to upload any type of file — images, ZIP archives, PDFs, videos, documents, and more.",
     desc2:
-      "Nike Reimagined is a creative redesign project focused on delivering a refined, high-performance web experience inspired by Nike’s global brand identity. It highlights a clean, minimal UI with smooth transitions, responsive layouts, and optimized performance across devices. The project demonstrates a balance of aesthetics and functionality for a real-world eCommerce feel.",
+      "Online Cliipboard allows quick and seamless transfer of files between devices without requiring account login. Featuring an intuitive user interface, real-time upload progress indicators, and instant retrieval via secure numeric passcodes.",
     tech: [
       "React.js",
       "Tailwind CSS",
@@ -47,38 +47,38 @@ const projectData = {
     github: "https://github.com/SathasivamB/onlineclipboard",
   },
   portfolio: {
-    title: "Protfolio | Sathasivam B",
+    title: "Portfolio | Sathasivam B",
     desc: "A dynamic portfolio showcasing my projects, skills, and contributions using the latest web technologies.",
     desc2:
-      "My personal portfolio is built to highlight my journey as a developer. It integrates advanced features like profile views tracking, a love count mechanism, and server-side actions for seamless interactivity and performance.",
+      "My personal portfolio is built to highlight my journey as a developer. It features clean single-page navigation, certificate verification, responsive design, and an integrated contact system.",
     tech: [
       "React.js",
       "Custom CSS",
-      "Font Awesome",
       "React Router",
+      "EmailJS",
       "Firebase",
-      "Github",
+      "GitHub",
     ],
     features: [
       "Responsive design that works on mobile, tablet, and desktop.",
-      "Sections for About, Projects, Skills, and Contact.",
-      "Project showcase with descriptions, images, and links.",
-      "Smooth navigation with scrolling and interactive UI elements.",
-      "Contact form or social links for easy communication.",
+      "Sections for About, Projects, Skills, Certificates, Education, and Contact.",
+      "Project showcase with in-depth technical breakdowns and challenges.",
+      "Smooth single-page navigation without full page reloads.",
+      "Interactive contact form with EmailJS integration and toast notifications.",
     ],
     challenges: [
       "Making the website fully responsive across different screen sizes.",
       "Organizing content clearly without making the UI cluttered.",
       "Optimizing images and assets for fast loading.",
       "Ensuring smooth navigation and user experience.",
-      "Deploying the website and handling hosting issues."
+      "Deploying the website and handling hosting issues.",
     ],
     learnings: [
       "Improved frontend development skills using React.js and CSS.",
       "Learned how to design clean and user-friendly UI/UX.",
       "Gained experience in making responsive layouts.",
-      "Understood how to deploy websites (Firebase).",
-      "Learned how to structure and present projects professionally."
+      "Understood how to deploy websites with Firebase Hosting.",
+      "Learned how to structure and present projects professionally.",
     ],
     links: "https://satha-portfolio.web.app/",
     github: "https://github.com/SathasivamB/Portfolio",
@@ -89,25 +89,38 @@ const ProjectDetails = () => {
   const { id } = useParams();
   const project = projectData[id];
 
-  if (!project) return <h1>Project not found</h1>;
+  if (!project) {
+    return (
+      <div className="section">
+        <div className="content">
+          <Link to="/projects">
+            <p className="p">
+              <img src={leftArrow} alt="" className="leftarrow arrow" /> Back to projects
+            </p>
+          </Link>
+          <h1 className="h1">Project not found</h1>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="section">
       <div className="content">
-        <a href="/projects">
-          <p className="p">
-            <img src={leftArrow} alt="" className="leftarrow arrow" /> Back to
-            projects
+        <Link to="/projects">
+          <p className="p" style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+            <img src={leftArrow} alt="" className="leftarrow arrow" /> Back to projects
           </p>
-        </a>
+        </Link>
         <h1 className="h1">{project.title}</h1>
         <p className="p">{project.desc}</p>
+        {project.desc2 && <p className="p">{project.desc2}</p>}
 
         <h2>Tech Stack</h2>
         <div className="languages">
           {project.tech.map((t, i) => (
-            <div className="tech-stack">
-              <span key={i}>{t}</span>
+            <div className="tech-stack" key={i}>
+              <span>{t}</span>
             </div>
           ))}
         </div>
@@ -115,35 +128,36 @@ const ProjectDetails = () => {
         <div className="project-features">
           <div className="project-boxs">
             <h2>Features</h2>
-            <ul>
+            <ul style={{ paddingLeft: 0, marginTop: "12px" }}>
               {project.features.map((f, i) => (
-                <div className="">
-                  <p className="features" key={i}>
-                    <img src={dot} alt="" /> {f}
-                  </p>
-                </div>
+                <li key={i} style={{ display: "flex", alignItems: "flex-start", gap: "8px", marginBottom: "10px" }}>
+                  <img src={dot} alt="" style={{ marginTop: "6px" }} />
+                  <span>{f}</span>
+                </li>
               ))}
             </ul>
           </div>
 
           <div className="project-boxs">
             <h2>Challenges</h2>
-            <ul>
-              {project.challenges.map((f, i) => (
-                <p className="features" key={i}>
-                  <img src={dot} alt="" /> {f}
-                </p>
+            <ul style={{ paddingLeft: 0, marginTop: "12px" }}>
+              {project.challenges.map((c, i) => (
+                <li key={i} style={{ display: "flex", alignItems: "flex-start", gap: "8px", marginBottom: "10px" }}>
+                  <img src={dot} alt="" style={{ marginTop: "6px" }} />
+                  <span>{c}</span>
+                </li>
               ))}
             </ul>
           </div>
 
           <div className="project-boxs">
             <h2>Learnings</h2>
-            <ul>
-              {project.learnings.map((f, i) => (
-                <p className="features" key={i}>
-                  <img src={dot} alt="" /> {f}
-                </p>
+            <ul style={{ paddingLeft: 0, marginTop: "12px" }}>
+              {project.learnings.map((l, i) => (
+                <li key={i} style={{ display: "flex", alignItems: "flex-start", gap: "8px", marginBottom: "10px" }}>
+                  <img src={dot} alt="" style={{ marginTop: "6px" }} />
+                  <span>{l}</span>
+                </li>
               ))}
             </ul>
           </div>
@@ -152,19 +166,23 @@ const ProjectDetails = () => {
             <h2>Links</h2>
             <div
               className="project-buttons"
-              style={{ display: "flex", alignItems: "center" }}
+              style={{ display: "flex", alignItems: "center", gap: "15px", marginTop: "15px" }}
             >
-              <a href={project.links}>
-                <button className="link" style={{ fontWeight: "bold" }}>
-                  Link <img src={share} alt="" />
-                </button>
-              </a>
+              {project.links && (
+                <a href={project.links} target="_blank" rel="noopener noreferrer">
+                  <button className="link" style={{ fontWeight: "bold" }}>
+                    Live Demo <img src={share} alt="" />
+                  </button>
+                </a>
+              )}
 
-              <a href={project.github}>
-                <button className="link" style={{ fontWeight: "bold" }}>
-                  <img src={github} alt="" /> Github
-                </button>
-              </a>
+              {project.github && (
+                <a href={project.github} target="_blank" rel="noopener noreferrer">
+                  <button className="link" style={{ fontWeight: "bold" }}>
+                    <img src={github} alt="" /> GitHub
+                  </button>
+                </a>
+              )}
             </div>
           </div>
         </div>
