@@ -15,7 +15,7 @@ const navSections = [
 ];
 
 const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
-  const { currentUser, isAdmin } = useAuth();
+  const { isAdmin } = useAuth();
   const closeMenu = () => setIsMenuOpen(false);
 
   return (
@@ -71,16 +71,19 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
             ))}
           </ul>
 
-          <div style={{ marginTop: '25px', paddingTop: '15px', borderTop: '1px solid #e5e7eb' }}>
-            <NavLink
-              to={isAdmin ? '/admin' : '/login'}
-              className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
-              onClick={closeMenu}
-              style={{ fontSize: '14px', color: '#6b7280' }}
-            >
-              {isAdmin ? '⚙️ Admin CMS' : (currentUser ? `👤 ${currentUser.name.split(' ')[0]}` : '🔒 Portal Login')}
-            </NavLink>
-          </div>
+          {/* Secret Admin link only appears when already logged in as Admin */}
+          {isAdmin && (
+            <div style={{ marginTop: '25px', paddingTop: '15px', borderTop: '1px solid #e5e7eb' }}>
+              <NavLink
+                to="/admin"
+                className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
+                onClick={closeMenu}
+                style={{ fontSize: '14px', color: '#7c3aed', fontWeight: '600' }}
+              >
+                ⚙️ Admin CMS
+              </NavLink>
+            </div>
+          )}
         </div>
       </div>
     </aside>
