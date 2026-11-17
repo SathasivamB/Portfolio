@@ -17,7 +17,7 @@ const Hero = () => {
 
             <div className="hero-buttons">
                 <a 
-                    href="https://drive.google.com/file/d/1PFSmX0NTKVs8_XWpt22HrAi520zb1NMC/view?usp=drive_link"
+                    href="https://drive.google.com/file/d/19Hj4HohPt5XfuQLU2XmZPS9IAyOu889y/view?usp=sharing"
                     target="_blank"
                     rel="noopener noreferrer"
                 >

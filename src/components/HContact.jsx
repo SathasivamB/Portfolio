@@ -26,7 +26,7 @@ const HContact = () => {
             'E8Qn_Gnb3vOIWZ43j';
 
         emailjs.sendForm(serviceId, templateId, form.current, publicKey)
-            .then((result) => {
+            .then(() => {
                 toast.success("Message sent successfully!", {
                     position: "top-right",
                     autoClose: 3000,
@@ -56,50 +56,56 @@ const HContact = () => {
                 <h1 className="h1">Contact</h1>
                 <h2 className="h2">Get in touch before I write another line of code!</h2>
 
-                <form ref={form} onSubmit={sendEmail}>
-                    <div className="input">
-                        <p className="p">Name<span style={{ color: "red" }}>*</span></p>
-                        <div className="input-box">
-                            <input type="text" placeholder='Your name, your fame' name='username' required />
-                        </div>
-                    </div>
-                    <div className="input">
-                        <p className="p">Email<span style={{ color: "red" }}>*</span></p>
-                        <div className="input-box">
-                            <input type="email" placeholder='Where can I reach you back?' name='email' required />
-                        </div>
-                    </div>
-                    <div className="input">
-                        <p className="p">Message<span style={{ color: "red" }}>*</span></p>
-                        <div className="input-box">
-                            <textarea
-                                placeholder='Your words, my inbox.'
-                                name='message'
-                                required
-                                style={{
-                                    width: "100%",
-                                    height: "100%",
-                                    border: "none",
-                                    outline: "none",
-                                    padding: "15px",
-                                    fontSize: "16px",
-                                    resize: "vertical",
-                                    fontFamily: "inherit"
-                                }}
-                            />
-                        </div>
+                <form ref={form} onSubmit={sendEmail} className="contact-form">
+                    <div className="form-group">
+                        <label className="form-label" htmlFor="username">
+                            Name <span className="required-star">*</span>
+                        </label>
+                        <input
+                            id="username"
+                            type="text"
+                            placeholder="Your name, your fame"
+                            name="username"
+                            className="form-input"
+                            required
+                        />
                     </div>
 
-                    <div style={{ display: "flex", gap: "15px", alignItems: "center" }}>
-                        <div className="submit">
-                            <button type='submit' disabled={isSubmitting}>
-                                {isSubmitting ? 'Sending...' : 'Submit'}
-                            </button>
-                        </div>
+                    <div className="form-group">
+                        <label className="form-label" htmlFor="email">
+                            Email <span className="required-star">*</span>
+                        </label>
+                        <input
+                            id="email"
+                            type="email"
+                            placeholder="Where can I reach you back?"
+                            name="email"
+                            className="form-input"
+                            required
+                        />
+                    </div>
 
-                        <div className="reset" onClick={handleReset} style={{ cursor: "pointer" }}>
-                            <button type='button'>Reset</button>
-                        </div>
+                    <div className="form-group">
+                        <label className="form-label" htmlFor="message">
+                            Message <span className="required-star">*</span>
+                        </label>
+                        <textarea
+                            id="message"
+                            placeholder="Your words, my inbox."
+                            name="message"
+                            className="form-textarea"
+                            rows="5"
+                            required
+                        />
+                    </div>
+
+                    <div className="form-actions">
+                        <button type="submit" className="contact-submit-btn" disabled={isSubmitting}>
+                            {isSubmitting ? 'Sending...' : 'Submit Message'}
+                        </button>
+                        <button type="button" className="contact-reset-btn" onClick={handleReset}>
+                            Reset
+                        </button>
                     </div>
                 </form>
 

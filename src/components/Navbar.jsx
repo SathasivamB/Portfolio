@@ -31,7 +31,7 @@ const Navbar = ({ toggleMenu }) => {
                         LinkedIn <img src={share} alt="" />
                     </a>
                     <a 
-                        href="https://drive.google.com/file/d/1PFSmX0NTKVs8_XWpt22HrAi520zb1NMC/view?usp=drive_link" 
+                        href="https://drive.google.com/file/d/19Hj4HohPt5XfuQLU2XmZPS9IAyOu889y/view?usp=sharing" 
                         className="nav-link resume" 
                         target="_blank" 
                         rel="noopener noreferrer"
