@@ -56,7 +56,7 @@ const projectData = {
       "Custom CSS",
       "React Router",
       "EmailJS",
-      "Firebase",
+      "Vercel",
       "GitHub",
     ],
     features: [
@@ -77,7 +77,7 @@ const projectData = {
       "Improved frontend development skills using React.js and CSS.",
       "Learned how to design clean and user-friendly UI/UX.",
       "Gained experience in making responsive layouts.",
-      "Understood how to deploy websites with Firebase Hosting.",
+      "Understood how to deploy websites with Vercel and CI/CD.",
       "Learned how to structure and present projects professionally.",
     ],
     links: "https://satha-portfolio.web.app/",

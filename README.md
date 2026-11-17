@@ -1,10 +1,10 @@
 # Sathasivam B - Developer Portfolio
 
-A responsive, high-performance personal portfolio website built with **React**, **React Router**, and **EmailJS**, deployed on **Firebase Hosting**.
+A responsive, high-performance personal portfolio website built with **React**, **React Router**, and **EmailJS**, deployed on **Vercel**.
 
-[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen)](https://satha-portfolio.web.app/)
 [![React](https://img.shields.io/badge/React-19-blue)](https://react.dev/)
-[![Firebase](https://img.shields.io/badge/Firebase-Hosting-orange)](https://firebase.google.com/)
+[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?logo=vercel)](https://vercel.com/)
+[![React Router](https://img.shields.io/badge/React_Router-v7-red)](https://reactrouter.com/)
 
 ---
 
@@ -25,7 +25,7 @@ A responsive, high-performance personal portfolio website built with **React**, 
 - **Routing:** React Router DOM (v7)
 - **Notifications:** React Toastify
 - **Email Service:** EmailJS
-- **Hosting & Deployment:** Firebase Hosting
+- **Hosting & Deployment:** Vercel
 
 ---
 
@@ -59,6 +59,8 @@ REACT_APP_EMAILJS_TEMPLATE_ID=your_template_id
 REACT_APP_EMAILJS_PUBLIC_KEY=your_public_key
 ```
 
+> **Note for Vercel Deployment:** Add these environment variables under your project's **Settings > Environment Variables** on Vercel.
+
 ### 4. Running Locally
 ```bash
 npm start
@@ -73,16 +75,26 @@ Creates an optimized production bundle inside the `build` folder.
 
 ---
 
-## 🌐 Deployment (Firebase)
+## 🌐 Deployment to Vercel
 
-The project is preconfigured for Firebase Hosting:
+### Option 1: Automatic Deployment via Git (Recommended)
+1. Push your repository to GitHub.
+2. Go to [vercel.com/new](https://vercel.com/new).
+3. Import your `Portfolio` repository.
+4. Set the **Framework Preset** to `Create React App` (Build command: `npm run build`, Output directory: `build`).
+5. Add your Environment Variables in the Vercel dashboard.
+6. Click **Deploy**. Vercel will automatically redeploy whenever you push commits!
+
+### Option 2: Deploy via Vercel CLI
 ```bash
-# Login to Firebase
-npx firebase login
+# Install or run Vercel CLI
+npx vercel
 
-# Deploy to Firebase Hosting
-npx firebase deploy --only hosting
+# Deploy to production
+npx vercel --prod
 ```
+
+> **SPA Routing on Vercel:** The included `vercel.json` ensures all route paths (e.g. `/projects`, `/certificates`) correctly resolve to `/index.html` without 404 errors on refresh.
 
 ---
 
@@ -91,4 +103,3 @@ npx firebase deploy --only hosting
 - **Developer:** Sathasivam B
 - **LinkedIn:** [linkedin.com/in/sathasivamb](https://www.linkedin.com/in/sathasivamb/)
 - **GitHub:** [github.com/SathasivamB](https://github.com/SathasivamB)
-- **Live Portfolio:** [satha-portfolio.web.app](https://satha-portfolio.web.app/)

@@ -13,7 +13,7 @@ const skillGroups = [
     },
     {
         category: "Tools & Deployment",
-        skills: ["Git & GitHub", "Firebase Hosting", "VS Code", "Postman", "EmailJS"]
+        skills: ["Git & GitHub", "Vercel", "VS Code", "Postman", "EmailJS"]
     }
 ];
 
