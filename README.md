@@ -1,70 +1,94 @@
-# Getting Started with Create React App
+# Sathasivam B - Developer Portfolio
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A responsive, high-performance personal portfolio website built with **React**, **React Router**, and **EmailJS**, deployed on **Firebase Hosting**.
 
-## Available Scripts
+[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen)](https://satha-portfolio.web.app/)
+[![React](https://img.shields.io/badge/React-19-blue)](https://react.dev/)
+[![Firebase](https://img.shields.io/badge/Firebase-Hosting-orange)](https://firebase.google.com/)
 
-In the project directory, you can run:
+---
 
-### `npm start`
+## 🌟 Features
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- **Single Page Application (SPA):** Instant navigation between sections without full-page reloads using React Router v7.
+- **Project Showcase:** In-depth breakdowns of full-stack projects featuring architecture, technical challenges, and key learnings.
+- **Interactive Certificates Explorer:** Filterable credentials view categorized into Web Development, Database, and Events & Research, complete with verification links.
+- **Skills Matrix:** Categorized technical competencies spanning Frontend, Backend, Database, and Developer Tools.
+- **Contact Form:** Integrated with EmailJS for direct inquiries and feedback with toast notifications.
+- **Responsive Layout:** Fluid layout with a slide-out drawer on mobile and persistent sidebar navigation on desktop.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+---
 
-### `npm test`
+## 🛠️ Tech Stack
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- **Frontend:** React 19, JavaScript (ES6+), HTML5, CSS3
+- **Routing:** React Router DOM (v7)
+- **Notifications:** React Toastify
+- **Email Service:** EmailJS
+- **Hosting & Deployment:** Firebase Hosting
 
-### `npm run build`
+---
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## 🚀 Getting Started
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### 1. Prerequisites
+- Node.js (v18+)
+- npm
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### 2. Installation
+```bash
+# Clone the repository
+git clone https://github.com/SathasivamB/Portfolio.git
 
-### `npm run eject`
+# Navigate to project directory
+cd portfolio
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+# Install dependencies
+npm install
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### 3. Environment Variables
+Copy `.env.example` to `.env` and fill in your EmailJS credentials:
+```bash
+cp .env.example .env
+```
+Configuration variables:
+```env
+REACT_APP_EMAILJS_SERVICE_ID=your_service_id
+REACT_APP_EMAILJS_TEMPLATE_ID=your_template_id
+REACT_APP_EMAILJS_PUBLIC_KEY=your_public_key
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### 4. Running Locally
+```bash
+npm start
+```
+Runs the app in development mode at [http://localhost:3000](http://localhost:3000).
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+### 5. Production Build
+```bash
+npm run build
+```
+Creates an optimized production bundle inside the `build` folder.
 
-## Learn More
+---
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## 🌐 Deployment (Firebase)
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+The project is preconfigured for Firebase Hosting:
+```bash
+# Login to Firebase
+npx firebase login
 
-### Code Splitting
+# Deploy to Firebase Hosting
+npx firebase deploy --only hosting
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+---
 
-### Analyzing the Bundle Size
+## 📬 Contact & Socials
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- **Developer:** Sathasivam B
+- **LinkedIn:** [linkedin.com/in/sathasivamb](https://www.linkedin.com/in/sathasivamb/)
+- **GitHub:** [github.com/SathasivamB](https://github.com/SathasivamB)
+- **Live Portfolio:** [satha-portfolio.web.app](https://satha-portfolio.web.app/)
