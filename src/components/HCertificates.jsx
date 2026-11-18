@@ -117,9 +117,9 @@ const HCertificates = () => {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "flex-start",
-                  gap: "6px",
+                  gap: "12px",
                   marginTop: "auto",
-                  paddingTop: "12px",
+                  paddingTop: "14px",
                   flexWrap: "nowrap",
                   width: "100%"
                 }}
