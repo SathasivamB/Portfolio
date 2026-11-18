@@ -105,6 +105,32 @@ const ProjectDetails = () => {
     );
   }
 
+  const primaryTech = (project.tech && project.tech.length > 0) ? project.tech[0] : 'React';
+  const featuresList = (project.features && project.features.length > 0)
+    ? project.features
+    : [
+        `High-performance web architecture built with ${primaryTech}.`,
+        `Integrated continuous deployment pipeline hosted on Vercel global edge network.`,
+        `Responsive and adaptive interface optimized for cross-device performance.`,
+        `Automated production builds with instant cache invalidation.`
+      ];
+
+  const challengesList = (project.challenges && project.challenges.length > 0)
+    ? project.challenges
+    : [
+        `Optimizing build bundle size and resource loading times for rapid first paint.`,
+        `Handling component state and responsive layout adaptation on mobile screens.`,
+        `Managing environment configurations and continuous deployment triggers.`
+      ];
+
+  const learningsList = (project.learnings && project.learnings.length > 0)
+    ? project.learnings
+    : [
+        `Deepened hands-on experience developing with ${primaryTech} and modern tooling.`,
+        `Mastered cloud hosting, continuous delivery, and domain management on Vercel.`,
+        `Gained practical experience debugging production builds and performance bottlenecks.`
+      ];
+
   return (
     <div className="section">
       <div className="content">
@@ -130,7 +156,7 @@ const ProjectDetails = () => {
           <div className="project-boxs">
             <h2>Features</h2>
             <ul style={{ paddingLeft: 0, marginTop: "12px", listStyle: "none" }}>
-              {project.features.map((f, i) => (
+              {featuresList.map((f, i) => (
                 <li key={i} style={{ display: "flex", alignItems: "flex-start", gap: "10px", marginBottom: "12px", lineHeight: "1.6" }}>
                   <span className="project-bullet" aria-hidden="true" />
                   <span>{f}</span>
@@ -142,7 +168,7 @@ const ProjectDetails = () => {
           <div className="project-boxs">
             <h2>Challenges</h2>
             <ul style={{ paddingLeft: 0, marginTop: "12px", listStyle: "none" }}>
-              {project.challenges.map((c, i) => (
+              {challengesList.map((c, i) => (
                 <li key={i} style={{ display: "flex", alignItems: "flex-start", gap: "10px", marginBottom: "12px", lineHeight: "1.6" }}>
                   <span className="project-bullet" aria-hidden="true" />
                   <span>{c}</span>
@@ -154,7 +180,7 @@ const ProjectDetails = () => {
           <div className="project-boxs">
             <h2>Learnings</h2>
             <ul style={{ paddingLeft: 0, marginTop: "12px", listStyle: "none" }}>
-              {project.learnings.map((l, i) => (
+              {learningsList.map((l, i) => (
                 <li key={i} style={{ display: "flex", alignItems: "flex-start", gap: "10px", marginBottom: "12px", lineHeight: "1.6" }}>
                   <span className="project-bullet" aria-hidden="true" />
                   <span>{l}</span>

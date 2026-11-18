@@ -121,7 +121,33 @@ export const PortfolioProvider = ({ children }) => {
   const [projects, setProjects] = useState(() => {
     try {
       const saved = localStorage.getItem('satha_projects');
-      return saved ? JSON.parse(saved) : INITIAL_PROJECTS;
+      const base = saved ? JSON.parse(saved) : INITIAL_PROJECTS;
+      return base.map(p => {
+        const techName = Array.isArray(p.tech) && p.tech.length ? p.tech[0] : 'React';
+        const defaultFeatures = [
+          `Engineered responsive architecture with ${techName} and modern web standards.`,
+          `Configured continuous integration and real-time production deployment on Vercel.`,
+          `Implemented optimized component lifecycle and clean state management.`,
+          `Cross-device testing ensuring seamless layout adaptation across mobile and desktop.`
+        ];
+        const defaultChallenges = [
+          `Optimizing performance and reducing asset bundle sizes for fast First Contentful Paint.`,
+          `Handling asynchronous state updates and API request lifecycle cleanly.`,
+          `Ensuring full cross-browser compatibility and consistent UI rendering.`
+        ];
+        const defaultLearnings = [
+          `Deepened practical experience building and deploying production apps with ${techName}.`,
+          `Learned modern cloud deployment workflows and automated CI/CD pipelines on Vercel.`,
+          `Improved component modularity and responsive frontend design best practices.`
+        ];
+
+        return {
+          ...p,
+          features: (Array.isArray(p.features) && p.features.length > 0) ? p.features : defaultFeatures,
+          challenges: (Array.isArray(p.challenges) && p.challenges.length > 0) ? p.challenges : defaultChallenges,
+          learnings: (Array.isArray(p.learnings) && p.learnings.length > 0) ? p.learnings : defaultLearnings,
+        };
+      });
     } catch {
       return INITIAL_PROJECTS;
     }
@@ -151,7 +177,22 @@ export const PortfolioProvider = ({ children }) => {
   const [certificates, setCertificates] = useState(() => {
     try {
       const saved = localStorage.getItem('satha_certificates');
-      return saved ? JSON.parse(saved) : certificatesList;
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        const oracleOfficial = certificatesList.find(c => c.id === 'certificate_oracle_ai');
+        const updated = parsed.map(c => {
+          if (c.title?.toLowerCase().includes('oracle') && (c.img?.includes('unsplash') || !c.img)) {
+            return { ...c, img: oracleOfficial ? oracleOfficial.img : c.img };
+          }
+          return c;
+        });
+        const hasOracle = updated.some(c => c.title?.toLowerCase().includes('oracle'));
+        if (!hasOracle && oracleOfficial) {
+          return [oracleOfficial, ...updated];
+        }
+        return updated;
+      }
+      return certificatesList;
     } catch {
       return certificatesList;
     }
@@ -334,17 +375,75 @@ export const PortfolioProvider = ({ children }) => {
   // Project Actions
   const addProject = (newProject) => {
     const slug = newProject.title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/(^_|_$)/g, '');
+    const techName = Array.isArray(newProject.tech) ? (newProject.tech[0] || 'Vite') : (newProject.tech || 'Vercel');
+    const defaultFeatures = [
+      `High-performance web architecture built with ${techName}.`,
+      `Integrated continuous deployment pipeline hosted on Vercel global edge network.`,
+      `Responsive and adaptive interface optimized for cross-device performance.`,
+      `Automated production builds with instant cache invalidation.`
+    ];
+    const defaultChallenges = [
+      `Optimizing build bundle size and resource loading times for rapid first paint.`,
+      `Handling component state and responsive layout adaptation on mobile screens.`,
+      `Managing environment configurations and continuous deployment triggers.`
+    ];
+    const defaultLearnings = [
+      `Deepened hands-on experience developing with ${techName} and modern tooling.`,
+      `Mastered cloud hosting, continuous delivery, and domain management on Vercel.`,
+      `Gained practical experience debugging production builds and performance bottlenecks.`
+    ];
+
+    const parsedFeatures = Array.isArray(newProject.features)
+      ? newProject.features
+      : (newProject.features || '').split('\n').filter(Boolean);
+    const parsedChallenges = Array.isArray(newProject.challenges)
+      ? newProject.challenges
+      : (newProject.challenges || '').split('\n').filter(Boolean);
+    const parsedLearnings = Array.isArray(newProject.learnings)
+      ? newProject.learnings
+      : (newProject.learnings || '').split('\n').filter(Boolean);
+
     const projectWithId = {
       ...newProject,
       id: newProject.id || slug || 'project_' + Date.now(),
       isPublished: true,
-      features: Array.isArray(newProject.features) ? newProject.features : (newProject.features || '').split('\n').filter(Boolean),
-      challenges: Array.isArray(newProject.challenges) ? newProject.challenges : (newProject.challenges || '').split('\n').filter(Boolean),
-      learnings: Array.isArray(newProject.learnings) ? newProject.learnings : (newProject.learnings || '').split('\n').filter(Boolean),
+      features: parsedFeatures.length ? parsedFeatures : defaultFeatures,
+      challenges: parsedChallenges.length ? parsedChallenges : defaultChallenges,
+      learnings: parsedLearnings.length ? parsedLearnings : defaultLearnings,
       tech: Array.isArray(newProject.tech) ? newProject.tech : (newProject.tech || '').split(',').map(s => s.trim()).filter(Boolean)
     };
     setProjects(prev => [projectWithId, ...prev]);
     return projectWithId;
+  };
+
+  const updateProject = (id, updatedData) => {
+    setProjects(prev =>
+      prev.map(p => {
+        if (p.id === id) {
+          const parsedFeatures = Array.isArray(updatedData.features)
+            ? updatedData.features
+            : (updatedData.features || '').split('\n').filter(Boolean);
+          const parsedChallenges = Array.isArray(updatedData.challenges)
+            ? updatedData.challenges
+            : (updatedData.challenges || '').split('\n').filter(Boolean);
+          const parsedLearnings = Array.isArray(updatedData.learnings)
+            ? updatedData.learnings
+            : (updatedData.learnings || '').split('\n').filter(Boolean);
+
+          return {
+            ...p,
+            ...updatedData,
+            features: parsedFeatures.length ? parsedFeatures : p.features,
+            challenges: parsedChallenges.length ? parsedChallenges : p.challenges,
+            learnings: parsedLearnings.length ? parsedLearnings : p.learnings,
+            tech: Array.isArray(updatedData.tech)
+              ? updatedData.tech
+              : (updatedData.tech || '').split(',').map(s => s.trim()).filter(Boolean)
+          };
+        }
+        return p;
+      })
+    );
   };
 
   const deleteProject = (id) => {
@@ -427,6 +526,7 @@ export const PortfolioProvider = ({ children }) => {
       value={{
         projects,
         addProject,
+        updateProject,
         deleteProject,
         toggleProjectPublish,
         messages,

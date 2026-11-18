@@ -1,3 +1,4 @@
+import certificateOracle from "../assets/certificates/Oracle AI Autonomous Database 2025 Certified Professional.jpg";
 import certificate1 from "../assets/certificates/Introduction to HTML5.jpg";
 import certificate2 from "../assets/certificates/Inroduction to CSS3.jpg";
 import certificate3 from "../assets/certificates/Advanced Styling with Responsive Design.jpg";
@@ -11,6 +12,21 @@ import certificate9 from "../assets/certificates/Embedded System EXPO 2K26_page-
 const LINKEDIN_CERTS_BASE = "https://www.linkedin.com/in/sathasivamb/details/certifications/";
 
 export const certificatesList = [
+  {
+    id: "certificate_oracle_ai",
+    slug: "oracle-ai-database",
+    title: "Oracle AI Autonomous Database 2025 Certified Professional",
+    institution: "Oracle University",
+    completed: "May 29, 2026",
+    grade: "Certified Professional",
+    category: "Database",
+    img: certificateOracle,
+    desc: "Earned the Oracle AI Autonomous Database 2025 Certified Professional credential. Validates deep architectural mastery of autonomous database provisioning, AI vector search, machine learning integration, security encryption, automated tuning, and enterprise cloud database management.",
+    skills: ["Oracle Cloud", "Autonomous Database", "AI Vector Search", "Database Administration", "SQL", "Cloud Architecture"],
+    link: "https://www.linkedin.com/in/sathasivamb/details/certifications/",
+    linkedinUrl: "https://www.linkedin.com/in/sathasivamb/details/certifications/",
+    credentialId: "1034671260ADBC25CP"
+  },
   {
     id: "certificate1",
     slug: "html5",

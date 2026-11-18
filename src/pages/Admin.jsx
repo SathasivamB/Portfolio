@@ -10,6 +10,7 @@ const Admin = () => {
   const {
     projects,
     addProject,
+    updateProject,
     deleteProject,
     toggleProjectPublish,
     messages,
@@ -32,6 +33,7 @@ const Admin = () => {
 
   const [activeTab, setActiveTab] = useState('projects'); // 'projects' | 'vercel' | 'certificates' | 'messages' | 'guestbook'
   const [showAddProject, setShowAddProject] = useState(false);
+  const [editingProjectId, setEditingProjectId] = useState(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [tokenInput, setTokenInput] = useState(vercelToken || '');
 
@@ -51,6 +53,17 @@ const Admin = () => {
   const [newCertSkills, setNewCertSkills] = useState('');
   const [newCertDesc, setNewCertDesc] = useState('');
 
+  // Project Edit Form State
+  const [editTitle, setEditTitle] = useState('');
+  const [editTagline, setEditTagline] = useState('');
+  const [editDesc, setEditDesc] = useState('');
+  const [editTech, setEditTech] = useState('');
+  const [editFeatures, setEditFeatures] = useState('');
+  const [editChallenges, setEditChallenges] = useState('');
+  const [editLearnings, setEditLearnings] = useState('');
+  const [editLinks, setEditLinks] = useState('');
+  const [editGithub, setEditGithub] = useState('');
+
   // Listen for bookmarklet or external import query params
   useEffect(() => {
     try {
@@ -63,6 +76,9 @@ const Admin = () => {
           setNewCertInstitution(parsed.institution || parsed.issuer || '');
           setNewCertLink(parsed.link || parsed.url || '');
           setNewCertCategory(parsed.category || 'Web Development');
+          if (parsed.img) {
+            setNewCertImg(parsed.img);
+          }
           setShowAddCert(true);
           setActiveTab('certificates');
           toast.info(`Grabbed "${parsed.title}" from LinkedIn! Review details below.`);
@@ -85,6 +101,43 @@ const Admin = () => {
   const handleLogout = () => {
     logout();
     navigate('/login');
+  };
+
+  const handleStartEditProject = (proj) => {
+    setEditingProjectId(proj.id);
+    setEditTitle(proj.title || '');
+    setEditTagline(proj.tagline || '');
+    setEditDesc(proj.desc || '');
+    setEditTech(Array.isArray(proj.tech) ? proj.tech.join(', ') : (proj.tech || ''));
+    setEditFeatures(Array.isArray(proj.features) ? proj.features.join('\n') : (proj.features || ''));
+    setEditChallenges(Array.isArray(proj.challenges) ? proj.challenges.join('\n') : (proj.challenges || ''));
+    setEditLearnings(Array.isArray(proj.learnings) ? proj.learnings.join('\n') : (proj.learnings || ''));
+    setEditLinks(proj.links || '');
+    setEditGithub(proj.github || '');
+    setShowAddProject(false);
+  };
+
+  const handleSaveEditProject = (e) => {
+    e.preventDefault();
+    if (!editTitle.trim()) {
+      toast.error('Project title is required.');
+      return;
+    }
+
+    updateProject(editingProjectId, {
+      title: editTitle.trim(),
+      tagline: editTagline.trim(),
+      desc: editDesc.trim(),
+      tech: editTech,
+      features: editFeatures,
+      challenges: editChallenges,
+      learnings: editLearnings,
+      links: editLinks.trim(),
+      github: editGithub.trim()
+    });
+
+    toast.success(`Project "${editTitle}" updated successfully!`);
+    setEditingProjectId(null);
   };
 
   const handleCreateProject = (e) => {
@@ -492,6 +545,135 @@ const Admin = () => {
               </form>
             )}
 
+            {/* Edit Project Form Drawer */}
+            {editingProjectId && (
+              <form onSubmit={handleSaveEditProject} style={{ padding: '24px', background: '#f5f3ff', borderRadius: '16px', border: '1.5px solid #c4b5fd', marginBottom: '30px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
+                  <h4 style={{ fontSize: '18px', color: '#5b21b6', margin: 0 }}>✏️ Edit Project Details: {editTitle}</h4>
+                  <button
+                    type="button"
+                    onClick={() => setEditingProjectId(null)}
+                    style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer', color: '#5b21b6' }}
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '15px' }}>
+                  <div className="form-group">
+                    <label className="form-label">Project Title *</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={editTitle}
+                      onChange={(e) => setEditTitle(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Tagline</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={editTagline}
+                      onChange={(e) => setEditTagline(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group" style={{ marginTop: '15px' }}>
+                  <label className="form-label">Short Description *</label>
+                  <textarea
+                    className="form-textarea"
+                    rows="3"
+                    value={editDesc}
+                    onChange={(e) => setEditDesc(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="form-group" style={{ marginTop: '15px' }}>
+                  <label className="form-label">Tech Stack (comma separated)</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    value={editTech}
+                    onChange={(e) => setEditTech(e.target.value)}
+                    placeholder="Vite, React.js, Tailwind CSS, Vercel"
+                  />
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '15px', marginTop: '15px' }}>
+                  <div className="form-group">
+                    <label className="form-label">Features (one per line) *</label>
+                    <textarea
+                      className="form-textarea"
+                      rows="4"
+                      value={editFeatures}
+                      onChange={(e) => setEditFeatures(e.target.value)}
+                      placeholder="High-performance 3D visualization&#10;Responsive mobile layout&#10;Vercel automated deployment"
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Challenges (one per line)</label>
+                    <textarea
+                      className="form-textarea"
+                      rows="4"
+                      value={editChallenges}
+                      onChange={(e) => setEditChallenges(e.target.value)}
+                      placeholder="Optimizing asset loading speeds&#10;Cross-device compatibility"
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group" style={{ marginTop: '15px' }}>
+                  <label className="form-label">Learnings (one per line)</label>
+                  <textarea
+                    className="form-textarea"
+                    rows="3"
+                    value={editLearnings}
+                    onChange={(e) => setEditLearnings(e.target.value)}
+                    placeholder="Learned modern Vite architecture&#10;Mastered cloud hosting and CI/CD"
+                  />
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '15px', marginTop: '15px' }}>
+                  <div className="form-group">
+                    <label className="form-label">Live Demo URL</label>
+                    <input
+                      type="url"
+                      className="form-input"
+                      value={editLinks}
+                      onChange={(e) => setEditLinks(e.target.value)}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">GitHub Repo URL</label>
+                    <input
+                      type="url"
+                      className="form-input"
+                      value={editGithub}
+                      onChange={(e) => setEditGithub(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ marginTop: '20px', display: 'flex', gap: '12px' }}>
+                  <button type="submit" className="contact-submit-btn" style={{ height: '42px', minWidth: '150px', fontSize: '14px' }}>
+                    Save Changes
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingProjectId(null)}
+                    className="contact-reset-btn"
+                    style={{ height: '42px', minWidth: '100px', fontSize: '14px' }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+
             {/* Existing Projects List with Toggle */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {projects.map((proj) => {
@@ -553,6 +735,14 @@ const Admin = () => {
                         }}
                       >
                         {isPublished ? '✓ Published (Visible)' : '⊘ Hidden (Click to Show)'}
+                      </button>
+
+                      <button
+                        onClick={() => handleStartEditProject(proj)}
+                        className="contact-submit-btn"
+                        style={{ height: '36px', fontSize: '13px', padding: '0 14px', minWidth: 'auto' }}
+                      >
+                        ✏️ Edit Details
                       </button>
 
                       <Link to={`/projects/${proj.id}`} target="_blank">
@@ -730,6 +920,22 @@ const Admin = () => {
                               tagline: `Deployed on Vercel (${dep.framework})`,
                               desc: `Full-stack application deployed on Vercel platform with automatic continuous delivery.`,
                               tech: [dep.framework, 'Vercel', 'JavaScript'],
+                              features: [
+                                `High-performance web architecture built with ${dep.framework}.`,
+                                `Integrated continuous deployment pipeline hosted on Vercel global edge network.`,
+                                `Responsive and adaptive interface optimized for cross-device performance.`,
+                                `Automated production builds with instant cache invalidation.`
+                              ],
+                              challenges: [
+                                `Optimizing build bundle size and resource loading times for rapid first paint.`,
+                                `Handling component state and responsive layout adaptation on mobile screens.`,
+                                `Managing environment configurations and continuous deployment triggers.`
+                              ],
+                              learnings: [
+                                `Deepened hands-on experience developing with ${dep.framework} and modern tooling.`,
+                                `Mastered cloud hosting, continuous delivery, and domain management on Vercel.`,
+                                `Gained practical experience debugging production builds and performance bottlenecks.`
+                              ],
                               links: dep.url,
                               isPublished: true,
                               vercelStatus: 'READY',
@@ -977,14 +1183,40 @@ const Admin = () => {
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '15px', marginTop: '15px' }}>
                   <div className="form-group">
-                    <label className="form-label">Certificate Image URL (or leave blank for high-res placeholder)</label>
+                    <label className="form-label">Certificate Photo / Screenshot (Upload or Link)</label>
                     <input
-                      type="url"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files && e.target.files[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onload = (uploadEvent) => {
+                            setNewCertImg(uploadEvent.target.result);
+                            toast.success(`Photo "${file.name}" attached successfully!`);
+                          };
+                          reader.readAsDataURL(file);
+                        }
+                      }}
+                      style={{ fontSize: '13px', marginBottom: '8px' }}
+                    />
+                    <input
+                      type="text"
                       className="form-input"
                       value={newCertImg}
                       onChange={(e) => setNewCertImg(e.target.value)}
-                      placeholder="https://images.unsplash.com/... or uploaded image URL"
+                      placeholder="Or paste image link (e.g. LinkedIn / Cloudinary / Drive)"
                     />
+                    {newCertImg && (
+                      <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <img
+                          src={newCertImg}
+                          alt="Certificate Preview"
+                          style={{ width: '110px', height: '70px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #ddd' }}
+                        />
+                        <span style={{ fontSize: '12px', color: '#16a34a', fontWeight: 'bold' }}>✓ Photo attached</span>
+                      </div>
+                    )}
                   </div>
                   <div className="form-group">
                     <label className="form-label">Verification / Credential Link</label>
