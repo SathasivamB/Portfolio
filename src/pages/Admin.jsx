@@ -16,8 +16,6 @@ const Admin = () => {
     messages,
     markMessageAsRead,
     deleteMessage,
-    guestbook,
-    deleteGuestbookEntry,
     certificates,
     addCertificate,
     deleteCertificate,
@@ -31,7 +29,7 @@ const Admin = () => {
 
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState('projects'); // 'projects' | 'vercel' | 'certificates' | 'messages' | 'guestbook'
+  const [activeTab, setActiveTab] = useState('projects'); // 'projects' | 'vercel' | 'certificates' | 'messages'
   const [showAddProject, setShowAddProject] = useState(false);
   const [editingProjectId, setEditingProjectId] = useState(null);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -406,21 +404,6 @@ const Admin = () => {
             }}
           >
             ✉️ Inbox Messages ({messages.length}) {unreadMessagesCount > 0 && `• ${unreadMessagesCount} new`}
-          </button>
-          <button
-            onClick={() => setActiveTab('guestbook')}
-            style={{
-              padding: '8px 20px',
-              borderRadius: '20px',
-              border: 'none',
-              background: activeTab === 'guestbook' ? '#7c3aed' : '#f3f4f6',
-              color: activeTab === 'guestbook' ? '#fff' : '#4b5563',
-              fontWeight: '600',
-              cursor: 'pointer',
-              fontSize: '14px'
-            }}
-          >
-            💬 Guestbook ({guestbook.length})
           </button>
         </div>
 
@@ -1472,71 +1455,6 @@ const Admin = () => {
                 ))}
               </div>
             )}
-          </div>
-        )}
-
-        {/* Tab 4: Guestbook Moderation */}
-        {activeTab === 'guestbook' && (
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-              <h3 style={{ fontSize: '20px', margin: 0 }}>Moderate Guestbook Entries</h3>
-              <Link to="/guestbook">
-                <button className="contact-reset-btn" style={{ height: '36px', fontSize: '13px', padding: '0 16px' }}>
-                  View Public Guestbook ↗
-                </button>
-              </Link>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              {guestbook.map((entry) => (
-                <div
-                  key={entry.id}
-                  style={{
-                    padding: '18px',
-                    borderRadius: '14px',
-                    border: '1.5px solid #e5e7eb',
-                    background: '#ffffff',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: '15px'
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                    <img src={entry.avatar} alt={entry.name} style={{ width: '44px', height: '44px', borderRadius: '50%', background: '#f3f4f6' }} />
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <strong style={{ fontSize: '15px' }}>{entry.name}</strong>
-                        {entry.role && <span style={{ fontSize: '13px', color: '#6b7280' }}>• {entry.role}</span>}
-                      </div>
-                      <p style={{ fontSize: '14px', color: '#374151', margin: '4px 0 0 0' }}>"{entry.message}"</p>
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={() => {
-                      if (window.confirm(`Delete entry by ${entry.name}?`)) {
-                        deleteGuestbookEntry(entry.id);
-                        toast.info('Entry removed.');
-                      }
-                    }}
-                    style={{
-                      height: '34px',
-                      padding: '0 14px',
-                      borderRadius: '20px',
-                      background: '#fee2e2',
-                      color: '#dc2626',
-                      border: 'none',
-                      cursor: 'pointer',
-                      fontSize: '13px'
-                    }}
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
-            </div>
           </div>
         )}
 

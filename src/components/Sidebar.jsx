@@ -10,7 +10,6 @@ const navSections = [
   { path: '/projects', label: 'Projects' },
   { path: '/skills-tools', label: 'Skills & Tools' },
   { path: '/education', label: 'Education' },
-  { path: '/guestbook', label: 'Guestbook' },
   { path: '/contact', label: 'Contact' },
 ];
 

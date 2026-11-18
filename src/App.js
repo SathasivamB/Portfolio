@@ -12,7 +12,6 @@ import Education from './pages/Education'
 import Contact from './pages/Contact'
 import Certificates from './pages/Certificates'
 import CertificateDetails from './components/CertificateDetails'
-import Guestbook from './pages/Guestbook'
 import Login from './pages/Login'
 import Admin from './pages/Admin'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -53,7 +52,6 @@ const App = () => {
                 <Route path='/education' element={<Education />} />
                 <Route path='/certificates' element={<Certificates />} />
                 <Route path='/certificates/:id' element={<CertificateDetails />} />
-                <Route path='/guestbook' element={<Guestbook />} />
                 <Route path='/contact' element={<Contact />} />
                 <Route path='/login' element={<Login />} />
                 <Route
