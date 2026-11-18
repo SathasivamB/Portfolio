@@ -24,8 +24,11 @@ const Admin = () => {
     deleteMessage,
     certificates,
     addCertificate,
+    updateCertificate,
     deleteCertificate,
     resetCertificatesToDefault,
+    resumeUrl,
+    updateResumeUrl,
     vercelToken,
     setVercelToken,
     syncVercelProjects,
@@ -88,7 +91,7 @@ const Admin = () => {
   const unreadMessagesCount = messages.filter((m) => !m.read).length;
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: '#f8fafc', width: '100%', fontFamily: 'inherit' }}>
+    <div className="admin-container" style={{ fontFamily: 'inherit' }}>
       <ToastContainer />
 
       {/* Modern Sidebar Navigation */}
@@ -102,7 +105,7 @@ const Admin = () => {
       />
 
       {/* Main Content Workspace */}
-      <main style={{ flex: 1, padding: '32px', maxWidth: '1280px', overflowX: 'hidden', boxSizing: 'border-box' }}>
+      <main className="admin-main">
         {activeTab === 'overview' && (
           <AdminOverview
             projects={projects}
@@ -143,6 +146,7 @@ const Admin = () => {
           <CertificatesManager
             certificates={certificates}
             addCertificate={addCertificate}
+            updateCertificate={updateCertificate}
             deleteCertificate={deleteCertificate}
             resetCertificatesToDefault={resetCertificatesToDefault}
             showAddDrawer={showAddCertDrawer}
@@ -164,6 +168,8 @@ const Admin = () => {
             setVercelToken={setVercelToken}
             syncVercelProjects={handleTriggerVercelSync}
             isSyncing={isSyncing}
+            resumeUrl={resumeUrl}
+            updateResumeUrl={updateResumeUrl}
           />
         )}
       </main>

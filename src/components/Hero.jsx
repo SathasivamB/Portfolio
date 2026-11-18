@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom'
 import share from '../assets/share.png'
 import mail from '../assets/mail.png'
 import rightArrow from '../assets/arrow-right.png'
+import { usePortfolio } from '../context/PortfolioContext'
 
 const Hero = () => {
+    const { resumeUrl } = usePortfolio();
     return (
         <div className='section'>
             <div className='content'>
@@ -17,7 +19,7 @@ const Hero = () => {
 
             <div className="hero-buttons">
                 <a 
-                    href="https://drive.google.com/file/d/19Hj4HohPt5XfuQLU2XmZPS9IAyOu889y/view?usp=sharing"
+                    href={resumeUrl || "https://drive.google.com/file/d/19Hj4HohPt5XfuQLU2XmZPS9IAyOu889y/view?usp=sharing"}
                     target="_blank"
                     rel="noopener noreferrer"
                 >

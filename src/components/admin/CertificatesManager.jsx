@@ -7,12 +7,14 @@ const categories = ['All', 'Web Development', 'Database', 'Events & Research', '
 const CertificatesManager = ({
   certificates,
   addCertificate,
+  updateCertificate,
   deleteCertificate,
   resetCertificatesToDefault,
   showAddDrawer,
   setShowAddDrawer
 }) => {
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [certSearchTerm, setCertSearchTerm] = useState('');
   const [showLinkedInSuite, setShowLinkedInSuite] = useState(false);
   const [linkedinBatchInput, setLinkedinBatchInput] = useState('');
 
@@ -26,6 +28,18 @@ const CertificatesManager = ({
   const [newCertLink, setNewCertLink] = useState('');
   const [newCertSkills, setNewCertSkills] = useState('');
   const [newCertDesc, setNewCertDesc] = useState('');
+
+  // Edit Certificate State
+  const [editingCertId, setEditingCertId] = useState(null);
+  const [editCertTitle, setEditCertTitle] = useState('');
+  const [editCertInstitution, setEditCertInstitution] = useState('');
+  const [editCertCategory, setEditCertCategory] = useState('Web Development');
+  const [editCertGrade, setEditCertGrade] = useState('');
+  const [editCertCompleted, setEditCertCompleted] = useState('');
+  const [editCertImg, setEditCertImg] = useState('');
+  const [editCertLink, setEditCertLink] = useState('');
+  const [editCertSkills, setEditCertSkills] = useState('');
+  const [editCertDesc, setEditCertDesc] = useState('');
 
   // eslint-disable-next-line no-script-url
   const bookmarkletCode = `javascript:(function(){try{let items=Array.from(document.querySelectorAll('main li,div.scaffold-finite-scroll__content li,ul.pvs-list>li,li.artdeco-list__item,section ul>li')).filter(el=>{const t=el.innerText||'';return t.includes('Issued ')||t.includes('Credential ID')||t.includes('Show credential');});let title='',issuer='',link=window.location.href,imgUrl='';if(items.length>0){const first=items[0];const spans=Array.from(first.querySelectorAll('span[aria-hidden="true"]')).map(s=>s.innerText.trim()).filter(Boolean);if(spans.length>=2){title=spans[0];issuer=spans[1];}else{const lines=first.innerText.split('\\n').map(l=>l.trim()).filter(Boolean);title=lines[0]||'';issuer=lines[1]||'';}const linkEl=first.querySelector('a[href^="http"]:not([href*="linkedin.com/in/"])');if(linkEl){link=linkEl.href;}const imgEl=first.querySelector('img[src*="licdn.com/dms/image"],img[src*="media.licdn.com"],div.pvs-entity__sub-components img');if(imgEl&&imgEl.src){imgUrl=imgEl.src;}}else{const lines=(document.querySelector('main')?.innerText||'').split('\\n').map(l=>l.trim()).filter(Boolean);title=lines.find(l=>l.includes('Certified')||l.includes('Certificate'))||'Oracle AI Autonomous Database 2025 Certified Professional';issuer='Oracle';}const cat=(title.toLowerCase().includes('database')||title.toLowerCase().includes('sql')||title.toLowerCase().includes('rdbms'))?'Database':'Web Development';const certObj={title,institution:issuer,link,img:imgUrl,category:cat};const jsonStr=JSON.stringify(certObj);navigator.clipboard.writeText(jsonStr);if(confirm('✅ Grabbed certificate:\\n"'+title+'"\\nIssued by: '+issuer+'\\n\\nClick OK to open Portfolio Admin and publish!')){window.open('http://localhost:3000/admin?importCert='+encodeURIComponent(jsonStr),'_blank');}}catch(e){alert('Error: '+e.message);}})();`;
@@ -105,9 +119,53 @@ const CertificatesManager = ({
     }
   };
 
-  const filteredCerts = selectedCategory === 'All'
-    ? certificates
-    : certificates.filter((c) => c.category === selectedCategory);
+  const handleStartEdit = (cert) => {
+    setEditingCertId(cert.id || cert.slug);
+    setEditCertTitle(cert.title || '');
+    setEditCertInstitution(cert.institution || '');
+    setEditCertCategory(cert.category || 'Web Development');
+    setEditCertGrade(cert.grade || '');
+    setEditCertCompleted(cert.completed || '');
+    setEditCertImg(cert.img || '');
+    setEditCertLink(cert.link || cert.linkedinUrl || '');
+    setEditCertSkills(Array.isArray(cert.skills) ? cert.skills.join(', ') : (cert.skills || ''));
+    setEditCertDesc(cert.desc || '');
+    setShowAddDrawer(false);
+  };
+
+  const handleSaveEdit = (e) => {
+    e.preventDefault();
+    if (!editCertTitle.trim()) {
+      toast.error('Certificate title is required.');
+      return;
+    }
+
+    if (updateCertificate) {
+      updateCertificate(editingCertId, {
+        title: editCertTitle.trim(),
+        institution: editCertInstitution.trim() || 'Verified Issuer',
+        category: editCertCategory,
+        grade: editCertGrade.trim() || 'Verified',
+        completed: editCertCompleted.trim() || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+        img: editCertImg.trim() || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
+        link: editCertLink.trim(),
+        linkedinUrl: editCertLink.trim(),
+        skills: editCertSkills,
+        desc: editCertDesc.trim()
+      });
+      toast.success(`Certificate "${editCertTitle}" updated!`);
+      setEditingCertId(null);
+    }
+  };
+
+  const filteredCerts = certificates.filter((c) => {
+    const matchesCat = selectedCategory === 'All' || c.category === selectedCategory;
+    const matchesSearch = !certSearchTerm.trim() ||
+      c.title?.toLowerCase().includes(certSearchTerm.toLowerCase()) ||
+      c.institution?.toLowerCase().includes(certSearchTerm.toLowerCase()) ||
+      (Array.isArray(c.skills) ? c.skills.join(' ') : (c.skills || '')).toLowerCase().includes(certSearchTerm.toLowerCase());
+    return matchesCat && matchesSearch;
+  });
 
   return (
     <div>
@@ -411,6 +469,209 @@ const CertificatesManager = ({
         </form>
       )}
 
+      {/* Edit Certificate Form Drawer */}
+      {editingCertId && (
+        <form
+          onSubmit={handleSaveEdit}
+          style={{
+            background: '#ffffff',
+            borderRadius: '16px',
+            border: '2px solid #7c3aed',
+            padding: '28px',
+            marginBottom: '28px',
+            boxShadow: '0 8px 30px rgba(124, 58, 237, 0.12)'
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+            <div>
+              <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#111827', margin: 0 }}>
+                ✏️ Edit Certificate Details
+              </h3>
+              <span style={{ fontSize: '12px', color: '#6b7280' }}>
+                Update title, issuing organization, photo attachment, verification link, and key skills.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setEditingCertId(null)}
+              style={{ background: 'transparent', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#6b7280' }}
+            >
+              ✕
+            </button>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '15px' }}>
+            <div className="form-group">
+              <label className="form-label">Certificate Title *</label>
+              <input
+                type="text"
+                className="form-input"
+                value={editCertTitle}
+                onChange={(e) => setEditCertTitle(e.target.value)}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Issuing Institution</label>
+              <input
+                type="text"
+                className="form-input"
+                value={editCertInstitution}
+                onChange={(e) => setEditCertInstitution(e.target.value)}
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Category</label>
+              <select
+                className="form-input"
+                value={editCertCategory}
+                onChange={(e) => setEditCertCategory(e.target.value)}
+              >
+                <option value="Web Development">Web Development</option>
+                <option value="Database">Database</option>
+                <option value="AI & Machine Learning">AI & Machine Learning</option>
+                <option value="Events & Research">Events & Research</option>
+                <option value="Cloud & DevOps">Cloud & DevOps</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Grade / Score</label>
+              <input
+                type="text"
+                className="form-input"
+                value={editCertGrade}
+                onChange={(e) => setEditCertGrade(e.target.value)}
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Completion Date</label>
+              <input
+                type="text"
+                className="form-input"
+                value={editCertCompleted}
+                onChange={(e) => setEditCertCompleted(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '15px', marginTop: '15px' }}>
+            {/* Direct File Upload with Preview */}
+            <div className="form-group">
+              <label className="form-label">Certificate Photo / Screenshot (Upload File or Link)</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const file = e.target.files && e.target.files[0];
+                  if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (uploadEvent) => {
+                      setEditCertImg(uploadEvent.target.result);
+                      toast.success(`Photo "${file.name}" attached!`);
+                    };
+                    reader.readAsDataURL(file);
+                  }
+                }}
+                style={{ fontSize: '13px', marginBottom: '8px' }}
+              />
+              <input
+                type="text"
+                className="form-input"
+                value={editCertImg}
+                onChange={(e) => setEditCertImg(e.target.value)}
+                placeholder="Or paste image link"
+              />
+              {editCertImg && (
+                <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <img
+                    src={editCertImg}
+                    alt="Certificate Preview"
+                    style={{ width: '110px', height: '70px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #ddd' }}
+                  />
+                  <span style={{ fontSize: '12px', color: '#16a34a', fontWeight: 'bold' }}>✓ Photo attached</span>
+                </div>
+              )}
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Verification / Credential Link</label>
+              <input
+                type="url"
+                className="form-input"
+                value={editCertLink}
+                onChange={(e) => setEditCertLink(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="form-group" style={{ marginTop: '15px' }}>
+            <label className="form-label">Key Skills (comma separated)</label>
+            <input
+              type="text"
+              className="form-input"
+              value={editCertSkills}
+              onChange={(e) => setEditCertSkills(e.target.value)}
+            />
+          </div>
+
+          <div className="form-group" style={{ marginTop: '15px' }}>
+            <label className="form-label">Certificate Summary / Description</label>
+            <textarea
+              rows="3"
+              className="form-textarea"
+              value={editCertDesc}
+              onChange={(e) => setEditCertDesc(e.target.value)}
+            />
+          </div>
+
+          <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
+            <button
+              type="submit"
+              className="contact-submit-btn"
+              style={{ height: '42px', minWidth: '150px', fontSize: '14px' }}
+            >
+              Save Changes
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditingCertId(null)}
+              className="contact-reset-btn"
+              style={{ height: '42px', minWidth: '100px', fontSize: '14px' }}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Search & Filter Bar */}
+      <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap' }}>
+        <input
+          type="text"
+          placeholder="🔍 Search certificates by title, issuing organization, or skill..."
+          value={certSearchTerm}
+          onChange={(e) => setCertSearchTerm(e.target.value)}
+          className="form-input"
+          style={{ maxWidth: '440px', height: '38px', fontSize: '13px' }}
+        />
+        {certSearchTerm && (
+          <button
+            onClick={() => setCertSearchTerm('')}
+            style={{
+              background: '#f3f4f6',
+              border: 'none',
+              padding: '6px 12px',
+              borderRadius: '16px',
+              fontSize: '12px',
+              cursor: 'pointer',
+              color: '#4b5563'
+            }}
+          >
+            Clear Search ✕
+          </button>
+        )}
+      </div>
+
       {/* Category Filter Pills */}
       <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', flexWrap: 'wrap' }}>
         {categories.map((cat) => (
@@ -516,7 +777,22 @@ const CertificatesManager = ({
                   View Public ↗
                 </Link>
 
-                <div style={{ display: 'flex', gap: '8px' }}>
+                <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                  <button
+                    onClick={() => handleStartEdit(cert)}
+                    style={{
+                      background: '#f5f3ff',
+                      color: '#7c3aed',
+                      border: '1px solid #ddd6fe',
+                      padding: '4px 10px',
+                      borderRadius: '12px',
+                      fontSize: '11px',
+                      cursor: 'pointer',
+                      fontWeight: '600'
+                    }}
+                  >
+                    ✏️ Edit
+                  </button>
                   {cert.link && (
                     <a
                       href={cert.link}

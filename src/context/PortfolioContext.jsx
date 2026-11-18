@@ -43,7 +43,7 @@ const INITIAL_PROJECTS = [
     title: 'Portfolio | Sathasivam B',
     tagline: 'Modern Developer Showcase & CMS',
     desc: 'A dynamic portfolio showcasing my projects, skills, and contributions using the latest web technologies.',
-    desc2: 'My personal portfolio is built to highlight my journey as a developer. It features clean single-page navigation, certificate verification, responsive design, an integrated contact system, and an interactive CMS & Guestbook.',
+    desc2: 'My personal portfolio is built to highlight my journey as a developer. It features clean single-page navigation, certificate verification, responsive design, an integrated contact system, and an interactive CMS Studio.',
     tech: ['React.js', 'Custom CSS', 'React Router', 'EmailJS', 'Vercel', 'GitHub'],
     features: [
       'Responsive design that works on mobile, tablet, and desktop.',
@@ -219,6 +219,26 @@ export const PortfolioProvider = ({ children }) => {
   });
 
   const [discoveredDeployments, setDiscoveredDeployments] = useState([]);
+
+  // Resume URL State
+  const DEFAULT_RESUME_URL = 'https://drive.google.com/file/d/19Hj4HohPt5XfuQLU2XmZPS9IAyOu889y/view?usp=sharing';
+  const [resumeUrl, setResumeUrlState] = useState(() => {
+    try {
+      return localStorage.getItem('satha_resume_url') || DEFAULT_RESUME_URL;
+    } catch {
+      return DEFAULT_RESUME_URL;
+    }
+  });
+
+  const updateResumeUrl = (newUrl) => {
+    const val = newUrl?.trim() || DEFAULT_RESUME_URL;
+    setResumeUrlState(val);
+    try {
+      localStorage.setItem('satha_resume_url', val);
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   // LocalStorage Sync
   useEffect(() => {
@@ -512,6 +532,23 @@ export const PortfolioProvider = ({ children }) => {
     setCertificates(prev => prev.filter(c => c.id !== id && c.slug !== id));
   };
 
+  const updateCertificate = (id, updatedData) => {
+    setCertificates(prev =>
+      prev.map(c => {
+        if (c.id === id || c.slug === id) {
+          return {
+            ...c,
+            ...updatedData,
+            skills: updatedData.skills !== undefined
+              ? (Array.isArray(updatedData.skills) ? updatedData.skills : (updatedData.skills || '').split(',').map(s => s.trim()).filter(Boolean))
+              : c.skills
+          };
+        }
+        return c;
+      })
+    );
+  };
+
   const resetCertificatesToDefault = () => {
     setCertificates(certificatesList);
     try {
@@ -539,8 +576,11 @@ export const PortfolioProvider = ({ children }) => {
         certificates,
         setCertificates,
         addCertificate,
+        updateCertificate,
         deleteCertificate,
         resetCertificatesToDefault,
+        resumeUrl,
+        updateResumeUrl,
         vercelToken,
         setVercelToken,
         syncVercelProjects,

@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { usePortfolio } from '../context/PortfolioContext'
 import share from '../assets/share.png'
 
 const navSections = [
@@ -15,6 +16,7 @@ const navSections = [
 
 const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
   const { isAdmin } = useAuth();
+  const { resumeUrl } = usePortfolio();
   const closeMenu = () => setIsMenuOpen(false);
 
   return (
@@ -44,7 +46,7 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
               <p className="linkedIn">LinkedIn <img src={share} alt="" /></p>
             </a>
             <a 
-              href="https://drive.google.com/file/d/19Hj4HohPt5XfuQLU2XmZPS9IAyOu889y/view?usp=sharing" 
+              href={resumeUrl || "https://drive.google.com/file/d/19Hj4HohPt5XfuQLU2XmZPS9IAyOu889y/view?usp=sharing"} 
               target="_blank" 
               rel="noopener noreferrer" 
               onClick={closeMenu}

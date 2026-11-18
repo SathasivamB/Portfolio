@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 
-const SettingsManager = ({ vercelToken, setVercelToken, syncVercelProjects, isSyncing }) => {
+const SettingsManager = ({ vercelToken, setVercelToken, syncVercelProjects, isSyncing, resumeUrl, updateResumeUrl }) => {
   const [tokenInput, setTokenInput] = useState(vercelToken || '');
-  const [resumeUrlInput, setResumeUrlInput] = useState(() => {
-    return localStorage.getItem('satha_resume_url') || 'https://drive.google.com/file/d/19Hj4HohPt5XfuQLU2XmZPS9IAyOu889y/view?usp=sharing';
-  });
+  const [resumeUrlInput, setResumeUrlInput] = useState(
+    resumeUrl || 'https://drive.google.com/file/d/19Hj4HohPt5XfuQLU2XmZPS9IAyOu889y/view?usp=sharing'
+  );
 
   const handleSaveToken = (e) => {
     e.preventDefault();
@@ -28,11 +28,9 @@ const SettingsManager = ({ vercelToken, setVercelToken, syncVercelProjects, isSy
 
   const handleSaveResume = (e) => {
     e.preventDefault();
-    try {
-      localStorage.setItem('satha_resume_url', resumeUrlInput.trim());
-      toast.success('Resume link updated successfully!');
-    } catch {
-      toast.error('Failed to save resume link.');
+    if (updateResumeUrl) {
+      updateResumeUrl(resumeUrlInput.trim());
+      toast.success('Resume link updated across the entire portfolio!');
     }
   };
 

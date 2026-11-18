@@ -11,20 +11,7 @@ const AdminSidebar = ({ activeTab, setActiveTab, unreadMessagesCount, totalProje
   ];
 
   return (
-    <aside
-      style={{
-        width: '260px',
-        minWidth: '260px',
-        background: '#ffffff',
-        borderRight: '1.5px solid #e5e7eb',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        padding: '24px 16px',
-        minHeight: '100vh',
-        boxSizing: 'border-box'
-      }}
-    >
+    <aside className="admin-sidebar">
       <div>
         {/* Brand Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px', padding: '0 8px' }}>

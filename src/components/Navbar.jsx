@@ -2,8 +2,10 @@ import React from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import share from '../assets/share.png'
 import github from '../assets/github.png'
+import { usePortfolio } from '../context/PortfolioContext'
 
 const Navbar = ({ toggleMenu }) => {
+    const { resumeUrl } = usePortfolio();
     return (
         <nav className='nav'>
             <div className="nav-left">
@@ -31,7 +33,7 @@ const Navbar = ({ toggleMenu }) => {
                         LinkedIn <img src={share} alt="" />
                     </a>
                     <a 
-                        href="https://drive.google.com/file/d/19Hj4HohPt5XfuQLU2XmZPS9IAyOu889y/view?usp=sharing" 
+                        href={resumeUrl || "https://drive.google.com/file/d/19Hj4HohPt5XfuQLU2XmZPS9IAyOu889y/view?usp=sharing"} 
                         className="nav-link resume" 
                         target="_blank" 
                         rel="noopener noreferrer"
