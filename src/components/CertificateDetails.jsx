@@ -40,8 +40,12 @@ const CertificateDetails = () => {
         <div className="certificate-content" style={{ display: "flex", gap: "40px", flexWrap: "wrap", marginTop: "20px" }}>
           <div className="certificate-left" style={{ flex: "1 1 400px", maxWidth: "600px" }}>
             <img
-              src={certificate.img}
+              src={certificate.img || "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80"}
               alt={certificate.title}
+              onError={(e) => {
+                e.target.onerror = null;
+                e.target.src = "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80";
+              }}
               style={{
                 width: "100%",
                 borderRadius: "12px",

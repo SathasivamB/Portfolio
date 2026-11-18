@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { usePortfolio } from '../context/PortfolioContext';
@@ -18,6 +18,9 @@ const Admin = () => {
     guestbook,
     deleteGuestbookEntry,
     certificates,
+    addCertificate,
+    deleteCertificate,
+    resetCertificatesToDefault,
     vercelToken,
     setVercelToken,
     syncVercelProjects,
@@ -27,10 +30,48 @@ const Admin = () => {
 
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState('projects'); // 'projects' | 'vercel' | 'messages' | 'guestbook'
+  const [activeTab, setActiveTab] = useState('projects'); // 'projects' | 'vercel' | 'certificates' | 'messages' | 'guestbook'
   const [showAddProject, setShowAddProject] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [tokenInput, setTokenInput] = useState(vercelToken || '');
+
+  // Certificate Management State
+  const [showAddCert, setShowAddCert] = useState(false);
+  const [showLinkedInHelper, setShowLinkedInHelper] = useState(false);
+  const [linkedinBatchInput, setLinkedinBatchInput] = useState('');
+
+  // Certificate Form Fields
+  const [newCertTitle, setNewCertTitle] = useState('');
+  const [newCertInstitution, setNewCertInstitution] = useState('');
+  const [newCertCategory, setNewCertCategory] = useState('Web Development');
+  const [newCertGrade, setNewCertGrade] = useState('');
+  const [newCertCompleted, setNewCertCompleted] = useState('');
+  const [newCertImg, setNewCertImg] = useState('');
+  const [newCertLink, setNewCertLink] = useState('');
+  const [newCertSkills, setNewCertSkills] = useState('');
+  const [newCertDesc, setNewCertDesc] = useState('');
+
+  // Listen for bookmarklet or external import query params
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const importParam = params.get('importCert');
+      if (importParam) {
+        const parsed = JSON.parse(decodeURIComponent(importParam));
+        if (parsed.title) {
+          setNewCertTitle(parsed.title || '');
+          setNewCertInstitution(parsed.institution || parsed.issuer || '');
+          setNewCertLink(parsed.link || parsed.url || '');
+          setNewCertCategory(parsed.category || 'Web Development');
+          setShowAddCert(true);
+          setActiveTab('certificates');
+          toast.info(`Grabbed "${parsed.title}" from LinkedIn! Review details below.`);
+        }
+      }
+    } catch (err) {
+      console.warn('Could not parse import query params:', err);
+    }
+  }, []);
 
   // New Project Form State
   const [newTitle, setNewTitle] = useState('');
@@ -98,6 +139,84 @@ const Admin = () => {
       toast.error('Failed to sync from Vercel.');
     }
   };
+
+  const handleCreateCertificate = (e) => {
+    e.preventDefault();
+    if (!newCertTitle.trim()) {
+      toast.error('Certificate Title is required.');
+      return;
+    }
+
+    const created = addCertificate({
+      title: newCertTitle.trim(),
+      institution: newCertInstitution.trim() || 'Verified Issuer',
+      category: newCertCategory,
+      grade: newCertGrade.trim() || 'Verified',
+      completed: newCertCompleted.trim() || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+      img: newCertImg.trim() || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
+      link: newCertLink.trim() || 'https://www.linkedin.com/in/sathasivamb/details/certifications/',
+      linkedinUrl: newCertLink.trim() || 'https://www.linkedin.com/in/sathasivamb/details/certifications/',
+      skills: newCertSkills,
+      desc: newCertDesc.trim() || `Verified technical qualification awarded by ${newCertInstitution.trim() || 'issuing authority'}.`
+    });
+
+    toast.success(`Certificate "${created.title}" added to your portfolio!`);
+    setShowAddCert(false);
+
+    // Reset Form
+    setNewCertTitle('');
+    setNewCertInstitution('');
+    setNewCertGrade('');
+    setNewCertCompleted('');
+    setNewCertImg('');
+    setNewCertLink('');
+    setNewCertSkills('');
+    setNewCertDesc('');
+  };
+
+  const handleImportLinkedInBatch = () => {
+    if (!linkedinBatchInput.trim()) {
+      toast.error('Please paste LinkedIn certification data or JSON array.');
+      return;
+    }
+
+    try {
+      const parsed = JSON.parse(linkedinBatchInput.trim());
+      const certArray = Array.isArray(parsed) ? parsed : [parsed];
+      let importedCount = 0;
+
+      certArray.forEach((item) => {
+        if (item.title || item.name) {
+          addCertificate({
+            title: item.title || item.name,
+            institution: item.institution || item.issuer || item.authority || 'LinkedIn Verified',
+            category: item.category || 'Web Development',
+            grade: item.grade || 'Verified',
+            completed: item.completed || item.date || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+            img: item.img || item.image || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
+            link: item.link || item.url || 'https://www.linkedin.com/in/sathasivamb/details/certifications/',
+            linkedinUrl: item.link || item.url || 'https://www.linkedin.com/in/sathasivamb/details/certifications/',
+            skills: item.skills || 'Technical Competency',
+            desc: item.desc || `Official certification verified on LinkedIn.`
+          });
+          importedCount++;
+        }
+      });
+
+      if (importedCount > 0) {
+        toast.success(`Successfully imported ${importedCount} certificate(s) to your portfolio!`);
+        setLinkedinBatchInput('');
+        setShowLinkedInHelper(false);
+      } else {
+        toast.error('Could not find any certificate items in the input.');
+      }
+    } catch (err) {
+      toast.error('Invalid JSON format. Please ensure valid JSON or use the 1-Click Bookmarklet.');
+    }
+  };
+
+  // eslint-disable-next-line no-script-url
+  const bookmarkletCode = `javascript:(function(){try{const items=document.querySelectorAll('li.pvs-list__paged-list-item');if(!items.length){alert('Please open your LinkedIn Certifications page:\\nhttps://www.linkedin.com/in/sathasivamb/details/certifications/');return;}const first=items[0];const title=first.querySelector('div.display-flex.flex-wrap div span[aria-hidden="true"]')?.innerText||'New Certificate';const issuer=first.querySelector('span.t-14.t-normal span[aria-hidden="true"]')?.innerText||'LinkedIn Issuer';const link=first.querySelector('a.optional-action-target-wrapper')?.href||window.location.href;const certObj={title,institution:issuer,link,category:'Web Development'};const jsonStr=JSON.stringify(certObj);navigator.clipboard.writeText(jsonStr);if(confirm('Grabbed latest LinkedIn certificate:\\n"'+title+'" by '+issuer+'\\n\\nCopied to clipboard! Click OK to open your Portfolio Admin and publish.')){window.open('https://satha-portfolio.vercel.app/admin?importCert='+encodeURIComponent(jsonStr),'_blank');}}catch(e){alert('Extraction error: '+e.message);}})();`;
 
   const unreadMessagesCount = messages.filter((m) => !m.read).length;
   const publishedProjectsCount = projects.filter((p) => p.isPublished !== false).length;
@@ -204,6 +323,21 @@ const Admin = () => {
             }}
           >
             ⚡ Vercel Auto-Sync
+          </button>
+          <button
+            onClick={() => setActiveTab('certificates')}
+            style={{
+              padding: '8px 20px',
+              borderRadius: '20px',
+              border: 'none',
+              background: activeTab === 'certificates' ? '#7c3aed' : '#f3f4f6',
+              color: activeTab === 'certificates' ? '#fff' : '#4b5563',
+              fontWeight: '600',
+              cursor: 'pointer',
+              fontSize: '14px'
+            }}
+          >
+            📜 Certificates & LinkedIn Sync ({certificates.length})
           </button>
           <button
             onClick={() => setActiveTab('messages')}
@@ -617,7 +751,415 @@ const Admin = () => {
           </div>
         )}
 
-        {/* Tab 3: Messages Inbox */}
+        {/* Tab: Certificates & LinkedIn Sync */}
+        {activeTab === 'certificates' && (
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+              <div>
+                <h3 style={{ fontSize: '20px', margin: 0 }}>Certificates & LinkedIn Ingestion Hub</h3>
+                <p style={{ fontSize: '13px', color: '#6b7280', margin: '4px 0 0 0' }}>
+                  Manage verified qualifications, auto-import from LinkedIn, or ingest new certificates with 1-click.
+                </p>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <button
+                  onClick={() => setShowLinkedInHelper(!showLinkedInHelper)}
+                  style={{
+                    height: '40px',
+                    padding: '0 16px',
+                    borderRadius: '20px',
+                    border: '1.5px solid #0a66c2',
+                    background: showLinkedInHelper ? '#0a66c2' : '#f0f7ff',
+                    color: showLinkedInHelper ? '#fff' : '#0a66c2',
+                    fontWeight: '600',
+                    fontSize: '13px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px'
+                  }}
+                >
+                  ⚡ LinkedIn 1-Click Sync
+                </button>
+
+                <button
+                  onClick={() => setShowAddCert(!showAddCert)}
+                  className="contact-submit-btn"
+                  style={{ height: '40px', minWidth: '130px', fontSize: '13px' }}
+                >
+                  {showAddCert ? '✕ Close Form' : '+ Add Certificate'}
+                </button>
+
+                <button
+                  onClick={() => {
+                    if (window.confirm('Reset all certificates back to verified factory defaults? Any custom added ones will be refreshed.')) {
+                      resetCertificatesToDefault();
+                      toast.info('Certificates reset to default verified collection.');
+                    }
+                  }}
+                  className="contact-reset-btn"
+                  style={{ height: '40px', fontSize: '13px', padding: '0 14px' }}
+                  title="Reset to default 9 verified certificates"
+                >
+                  Reset Defaults
+                </button>
+              </div>
+            </div>
+
+            {/* LinkedIn 1-Click Sync / Automation Guide Drawer */}
+            {showLinkedInHelper && (
+              <div style={{ padding: '24px', background: '#f0f7ff', borderRadius: '16px', border: '1.5px solid #bfdbfe', marginBottom: '30px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px' }}>
+                  <div>
+                    <h4 style={{ fontSize: '18px', color: '#1e3a8a', margin: '0 0 6px 0', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      🔗 LinkedIn Auto-Ingestion Suite
+                    </h4>
+                    <p style={{ fontSize: '13px', color: '#1e40af', margin: 0, maxWidth: '700px' }}>
+                      Because LinkedIn does not have a public outbound webhook for personal profile edits, use these 2 proven methods to automatically grab certificates whenever you upload them!
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setShowLinkedInHelper(false)}
+                    style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer', color: '#1e40af' }}
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px', marginTop: '20px' }}>
+                  {/* Tool 1: 1-Click Browser Bookmarklet */}
+                  <div style={{ background: '#ffffff', padding: '20px', borderRadius: '12px', border: '1px solid #dbeafe' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                      <span style={{ background: '#0a66c2', color: '#fff', borderRadius: '50%', width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 'bold' }}>1</span>
+                      <strong style={{ fontSize: '15px', color: '#0f172a' }}>1-Click Bookmarklet (Instant)</strong>
+                    </div>
+                    <p style={{ fontSize: '13px', color: '#4b5563', lineHeight: '1.5', margin: '0 0 12px 0' }}>
+                      Drag this button to your browser bookmarks bar. Whenever you are on your LinkedIn Certifications page, click it to instantly grab your newest certificate and open this form!
+                    </p>
+                    <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(bookmarkletCode);
+                          toast.success('Bookmarklet script copied! Create a new browser bookmark and paste this as the URL.');
+                        }}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '8px 16px',
+                          background: '#0a66c2',
+                          color: '#ffffff',
+                          borderRadius: '20px',
+                          fontSize: '13px',
+                          fontWeight: '600',
+                          border: 'none',
+                          cursor: 'pointer'
+                        }}
+                        title="Click to copy bookmarklet script"
+                      >
+                        📥 Copy Grabber Script
+                      </button>
+                      <a
+                        href="https://www.linkedin.com/in/sathasivamb/details/certifications/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ fontSize: '12px', color: '#0a66c2', fontWeight: '500' }}
+                      >
+                        Open LinkedIn Certs ↗
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Tool 2: Batch Paste / JSON Drop */}
+                  <div style={{ background: '#ffffff', padding: '20px', borderRadius: '12px', border: '1px solid #dbeafe' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                      <span style={{ background: '#7c3aed', color: '#fff', borderRadius: '50%', width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 'bold' }}>2</span>
+                      <strong style={{ fontSize: '15px', color: '#0f172a' }}>Instant JSON / Console Importer</strong>
+                    </div>
+                    <p style={{ fontSize: '13px', color: '#4b5563', lineHeight: '1.5', margin: '0 0 8px 0' }}>
+                      Paste a JSON object or array of certificates to import them in 1 click:
+                    </p>
+                    <textarea
+                      rows="3"
+                      className="form-textarea"
+                      style={{ fontSize: '12px', fontFamily: 'monospace', marginBottom: '10px' }}
+                      placeholder='[{"title": "Meta Frontend Certificate", "institution": "Coursera", "link": "https://..."}]'
+                      value={linkedinBatchInput}
+                      onChange={(e) => setLinkedinBatchInput(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      onClick={handleImportLinkedInBatch}
+                      className="contact-submit-btn"
+                      style={{ height: '34px', fontSize: '13px', minWidth: '120px' }}
+                    >
+                      Import Batch
+                    </button>
+                  </div>
+                </div>
+
+                {/* Automation Architecture explanation */}
+                <div style={{ marginTop: '16px', padding: '12px 16px', background: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                  <p style={{ margin: 0, fontSize: '13px', color: '#334155' }}>
+                    💡 <strong>100% Automated Background Sync:</strong> Whenever you post your certificate on LinkedIn with <code>#certificate</code>, you can connect <strong>Make.com</strong> or <strong>Zapier</strong> to monitor your LinkedIn posts and ping your Supabase database or portfolio API.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Add Certificate Form Drawer */}
+            {showAddCert && (
+              <form onSubmit={handleCreateCertificate} style={{ padding: '24px', background: '#f9fafb', borderRadius: '16px', border: '1.5px solid #e5e7eb', marginBottom: '30px' }}>
+                <h4 style={{ fontSize: '18px', marginBottom: '15px' }}>Add New Certificate</h4>
+                
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '15px' }}>
+                  <div className="form-group">
+                    <label className="form-label">Certificate Title *</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={newCertTitle}
+                      onChange={(e) => setNewCertTitle(e.target.value)}
+                      placeholder="e.g. Meta Frontend Developer Professional"
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Issuing Authority / Institution *</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={newCertInstitution}
+                      onChange={(e) => setNewCertInstitution(e.target.value)}
+                      placeholder="e.g. Meta (Coursera), IBM, Google"
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '15px', marginTop: '15px' }}>
+                  <div className="form-group">
+                    <label className="form-label">Category</label>
+                    <select
+                      className="form-input"
+                      value={newCertCategory}
+                      onChange={(e) => setNewCertCategory(e.target.value)}
+                    >
+                      <option value="Web Development">Web Development</option>
+                      <option value="Database">Database</option>
+                      <option value="Events & Research">Events & Research</option>
+                      <option value="AI & Machine Learning">AI & Machine Learning</option>
+                      <option value="Cloud & DevOps">Cloud & DevOps</option>
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Grade / Score</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={newCertGrade}
+                      onChange={(e) => setNewCertGrade(e.target.value)}
+                      placeholder="e.g. 98.26%, Grade A+, Verified"
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Completion Date</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={newCertCompleted}
+                      onChange={(e) => setNewCertCompleted(e.target.value)}
+                      placeholder="e.g. November 2026"
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '15px', marginTop: '15px' }}>
+                  <div className="form-group">
+                    <label className="form-label">Certificate Image URL (or leave blank for high-res placeholder)</label>
+                    <input
+                      type="url"
+                      className="form-input"
+                      value={newCertImg}
+                      onChange={(e) => setNewCertImg(e.target.value)}
+                      placeholder="https://images.unsplash.com/... or uploaded image URL"
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Verification / Credential Link</label>
+                    <input
+                      type="url"
+                      className="form-input"
+                      value={newCertLink}
+                      onChange={(e) => setNewCertLink(e.target.value)}
+                      placeholder="https://www.linkedin.com/in/sathasivamb/details/certifications/ or Drive URL"
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group" style={{ marginTop: '15px' }}>
+                  <label className="form-label">Key Skills (comma separated)</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    value={newCertSkills}
+                    onChange={(e) => setNewCertSkills(e.target.value)}
+                    placeholder="React, TypeScript, Redux, Performance Optimization"
+                  />
+                </div>
+
+                <div className="form-group" style={{ marginTop: '15px' }}>
+                  <label className="form-label">Description / Summary</label>
+                  <textarea
+                    className="form-textarea"
+                    rows="3"
+                    value={newCertDesc}
+                    onChange={(e) => setNewCertDesc(e.target.value)}
+                    placeholder="Brief description of the skills and concepts mastered in this certification..."
+                  />
+                </div>
+
+                <div style={{ marginTop: '20px', display: 'flex', gap: '12px' }}>
+                  <button type="submit" className="contact-submit-btn" style={{ height: '42px', minWidth: '160px', fontSize: '14px' }}>
+                    Publish Certificate
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddCert(false)}
+                    className="contact-reset-btn"
+                    style={{ height: '42px', minWidth: '100px', fontSize: '14px' }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* List of Certificates */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '20px' }}>
+              {certificates.map((cert) => (
+                <div
+                  key={cert.id}
+                  style={{
+                    background: '#ffffff',
+                    borderRadius: '16px',
+                    border: '1.5px solid #e5e7eb',
+                    overflow: 'hidden',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+                    transition: 'all 0.2s ease'
+                  }}
+                >
+                  <div style={{ position: 'relative', height: '180px', background: '#f3f4f6', overflow: 'hidden' }}>
+                    <img
+                      src={cert.img || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80'}
+                      alt={cert.title}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80';
+                      }}
+                    />
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: '12px',
+                        left: '12px',
+                        background: 'rgba(255,255,255,0.95)',
+                        color: '#6d28d9',
+                        fontWeight: '600',
+                        fontSize: '11px',
+                        padding: '3px 10px',
+                        borderRadius: '12px',
+                        backdropFilter: 'blur(4px)'
+                      }}
+                    >
+                      {cert.category}
+                    </span>
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: '12px',
+                        right: '12px',
+                        background: '#0a66c2',
+                        color: '#ffffff',
+                        fontWeight: '600',
+                        fontSize: '10px',
+                        padding: '3px 8px',
+                        borderRadius: '12px'
+                      }}
+                    >
+                      LinkedIn Verified ✓
+                    </span>
+                  </div>
+
+                  <div style={{ padding: '18px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                    <div>
+                      <h4 style={{ fontSize: '16px', margin: '0 0 6px 0', color: '#111827' }}>{cert.title}</h4>
+                      <p style={{ fontSize: '13px', color: '#6b7280', margin: '0 0 8px 0' }}>{cert.institution}</p>
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '11px', background: '#f3f4f6', color: '#374151', padding: '2px 8px', borderRadius: '6px' }}>
+                          📅 {cert.completed}
+                        </span>
+                        {cert.grade && (
+                          <span style={{ fontSize: '11px', background: '#ecfdf5', color: '#047857', padding: '2px 8px', borderRadius: '6px', fontWeight: 'bold' }}>
+                            Grade: {cert.grade}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '14px', borderTop: '1px solid #f3f4f6' }}>
+                      <Link
+                        to={`/certificates/${cert.id}`}
+                        style={{ fontSize: '13px', color: '#7c3aed', fontWeight: '600', textDecoration: 'none' }}
+                      >
+                        View Public ↗
+                      </Link>
+
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        {cert.link && (
+                          <a
+                            href={cert.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ fontSize: '12px', color: '#0a66c2', fontWeight: '500' }}
+                          >
+                            Verify Link ↗
+                          </a>
+                        )}
+                        <button
+                          onClick={() => {
+                            if (window.confirm(`Delete certificate "${cert.title}"?`)) {
+                              deleteCertificate(cert.id);
+                              toast.info(`Certificate removed.`);
+                            }
+                          }}
+                          style={{
+                            background: '#fee2e2',
+                            color: '#dc2626',
+                            border: 'none',
+                            padding: '4px 10px',
+                            borderRadius: '12px',
+                            fontSize: '11px',
+                            cursor: 'pointer',
+                            fontWeight: '600'
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Tab 4: Messages Inbox */}
         {activeTab === 'messages' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>

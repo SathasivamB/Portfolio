@@ -387,6 +387,41 @@ export const PortfolioProvider = ({ children }) => {
     setGuestbook(prev => prev.filter(g => g.id !== id));
   };
 
+  // Certificate Actions
+  const addCertificate = (newCert) => {
+    const slug = (newCert.title || 'cert').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/(^_|_$)/g, '');
+    const certWithId = {
+      id: newCert.id || 'cert_' + Date.now(),
+      slug: newCert.slug || slug,
+      title: newCert.title || 'New Certificate',
+      institution: newCert.institution || 'Verified Issuer',
+      completed: newCert.completed || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+      grade: newCert.grade || 'Verified',
+      category: newCert.category || 'Web Development',
+      img: newCert.img || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
+      desc: newCert.desc || `Official certification verified on LinkedIn. Awarded by ${newCert.institution || 'issuing organization'}.`,
+      skills: Array.isArray(newCert.skills) ? newCert.skills : (newCert.skills || '').split(',').map(s => s.trim()).filter(Boolean),
+      link: newCert.link || 'https://www.linkedin.com/in/sathasivamb/details/certifications/',
+      linkedinUrl: newCert.linkedinUrl || 'https://www.linkedin.com/in/sathasivamb/details/certifications/',
+      addedVia: newCert.addedVia || 'manual'
+    };
+    setCertificates(prev => [certWithId, ...prev]);
+    return certWithId;
+  };
+
+  const deleteCertificate = (id) => {
+    setCertificates(prev => prev.filter(c => c.id !== id && c.slug !== id));
+  };
+
+  const resetCertificatesToDefault = () => {
+    setCertificates(certificatesList);
+    try {
+      localStorage.removeItem('satha_certificates');
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   return (
     <PortfolioContext.Provider
       value={{
@@ -403,6 +438,9 @@ export const PortfolioProvider = ({ children }) => {
         deleteGuestbookEntry,
         certificates,
         setCertificates,
+        addCertificate,
+        deleteCertificate,
+        resetCertificatesToDefault,
         vercelToken,
         setVercelToken,
         syncVercelProjects,

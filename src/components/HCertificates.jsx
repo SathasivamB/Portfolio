@@ -70,10 +70,14 @@ const HCertificates = () => {
             <div className="certificate-box" key={cert.id}>
               <Link to={`/certificates/${cert.id}`}>
                 <img
-                  src={cert.img}
+                  src={cert.img || "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80"}
                   alt={cert.title}
                   className="certificate-img"
                   loading="lazy"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80";
+                  }}
                 />
               </Link>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px' }}>
