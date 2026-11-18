@@ -781,7 +781,11 @@ a {
 }
 
 .certificate-box .project-buttons {
-  padding: 0 45px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
 }
 
 .certificate-content {

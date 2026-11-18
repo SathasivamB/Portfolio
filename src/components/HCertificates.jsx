@@ -116,28 +116,62 @@ const HCertificates = () => {
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: "8px",
+                  justifyContent: "flex-start",
+                  gap: "6px",
                   marginTop: "auto",
-                  paddingTop: "10px",
-                  flexWrap: "wrap"
+                  paddingTop: "12px",
+                  flexWrap: "nowrap",
+                  width: "100%"
                 }}
               >
-                <Link to={`/certificates/${cert.id}`}>
-                  <button className="link" style={{ fontWeight: "600", fontSize: "13px", padding: "0 14px", height: "36px" }}>
+                <Link to={`/certificates/${cert.id}`} style={{ textDecoration: "none" }}>
+                  <button
+                    className="link"
+                    style={{
+                      fontWeight: "600",
+                      fontSize: "12px",
+                      padding: "0 10px",
+                      height: "34px",
+                      whiteSpace: "nowrap"
+                    }}
+                  >
                     Details &rarr;
                   </button>
                 </Link>
 
-                <a href={cert.linkedinUrl || LINKEDIN_CERTS_URL} target="_blank" rel="noopener noreferrer">
-                  <button className="link" style={{ fontWeight: "600", fontSize: "13px", color: "#0a66c2", borderColor: "#bfdbfe", padding: "0 12px", height: "36px" }}>
+                <a href={cert.linkedinUrl || LINKEDIN_CERTS_URL} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}>
+                  <button
+                    className="link"
+                    style={{
+                      fontWeight: "600",
+                      fontSize: "12px",
+                      color: "#0a66c2",
+                      borderColor: "#bfdbfe",
+                      padding: "0 10px",
+                      height: "34px",
+                      whiteSpace: "nowrap"
+                    }}
+                  >
                     LinkedIn ↗
                   </button>
                 </a>
 
                 {cert.link && (
-                  <a href={cert.link} target="_blank" rel="noopener noreferrer">
-                    <button className="link" style={{ fontWeight: "600", fontSize: "13px", padding: "0 12px", height: "36px" }}>
-                      <img src={drive} alt="" style={{ width: "14px" }} /> Drive
+                  <a href={cert.link} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}>
+                    <button
+                      className="link"
+                      style={{
+                        fontWeight: "600",
+                        fontSize: "12px",
+                        padding: "0 10px",
+                        height: "34px",
+                        whiteSpace: "nowrap",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "5px"
+                      }}
+                    >
+                      <img src={drive} alt="" style={{ width: "13px" }} /> Drive
                     </button>
                   </a>
                 )}
