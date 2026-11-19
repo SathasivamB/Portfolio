@@ -115,6 +115,7 @@ const ProjectsManager = ({
 
   const handleImportVercel = (dep) => {
     const formattedTitle = dep.name.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+    const repoSlug = dep.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     addProject({
       title: formattedTitle,
       tagline: `Deployed on Vercel (${dep.framework})`,
@@ -137,6 +138,7 @@ const ProjectsManager = ({
         `Gained practical experience debugging production builds and performance bottlenecks.`
       ],
       links: dep.url,
+      github: dep.githubUrl || `https://github.com/SathasivamB/${repoSlug}`,
       isPublished: true,
       vercelStatus: 'READY',
       vercelUrl: dep.url
@@ -653,6 +655,14 @@ const ProjectsManager = ({
                     View ↗
                   </button>
                 </Link>
+
+                {proj.github && (
+                  <a href={proj.github} target="_blank" rel="noopener noreferrer">
+                    <button className="contact-reset-btn" style={{ height: '36px', fontSize: '13px', padding: '0 12px' }}>
+                      GitHub ↗
+                    </button>
+                  </a>
+                )}
 
                 <button
                   onClick={() => {

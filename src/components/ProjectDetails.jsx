@@ -131,6 +131,11 @@ const ProjectDetails = () => {
         `Gained practical experience debugging production builds and performance bottlenecks.`
       ];
 
+  const repoSlug = (project.id || project.title || 'project').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  const resolvedGithub = (project.github && project.github.trim())
+    ? project.github.trim()
+    : `https://github.com/SathasivamB/${repoSlug}`;
+
   return (
     <div className="section">
       <div className="content">
@@ -203,8 +208,8 @@ const ProjectDetails = () => {
                 </a>
               )}
 
-              {project.github && (
-                <a href={project.github} target="_blank" rel="noopener noreferrer">
+              {resolvedGithub && (
+                <a href={resolvedGithub} target="_blank" rel="noopener noreferrer">
                   <button className="link">
                     <img src={github} alt="" /> GitHub
                   </button>

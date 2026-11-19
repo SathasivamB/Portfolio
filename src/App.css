@@ -1118,8 +1118,11 @@ a {
   flex-direction: column;
   justify-content: space-between;
   padding: 24px 16px;
-  min-height: 100vh;
+  height: 100vh;
+  position: sticky;
+  top: 0;
   box-sizing: border-box;
+  overflow-y: auto;
 }
 
 .admin-main {
@@ -1138,7 +1141,9 @@ a {
   .admin-sidebar {
     width: 100%;
     min-width: 100%;
+    height: auto;
     min-height: auto;
+    position: relative;
     border-right: none;
     border-bottom: 1.5px solid #e5e7eb;
     padding: 16px;

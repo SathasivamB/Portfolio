@@ -141,8 +141,11 @@ export const PortfolioProvider = ({ children }) => {
           `Improved component modularity and responsive frontend design best practices.`
         ];
 
+        const repoSlug = (p.id || p.title || 'project').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        const defaultGithub = `https://github.com/SathasivamB/${repoSlug}`;
         return {
           ...p,
+          github: p.github && p.github.trim() ? p.github : defaultGithub,
           features: (Array.isArray(p.features) && p.features.length > 0) ? p.features : defaultFeatures,
           challenges: (Array.isArray(p.challenges) && p.challenges.length > 0) ? p.challenges : defaultChallenges,
           learnings: (Array.isArray(p.learnings) && p.learnings.length > 0) ? p.learnings : defaultLearnings,
@@ -423,9 +426,13 @@ export const PortfolioProvider = ({ children }) => {
       ? newProject.learnings
       : (newProject.learnings || '').split('\n').filter(Boolean);
 
+    const defaultRepoSlug = (newProject.id || slug || 'project').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const defaultGithub = `https://github.com/SathasivamB/${defaultRepoSlug}`;
+
     const projectWithId = {
       ...newProject,
       id: newProject.id || slug || 'project_' + Date.now(),
+      github: newProject.github && newProject.github.trim() ? newProject.github.trim() : defaultGithub,
       isPublished: true,
       features: parsedFeatures.length ? parsedFeatures : defaultFeatures,
       challenges: parsedChallenges.length ? parsedChallenges : defaultChallenges,
@@ -450,9 +457,16 @@ export const PortfolioProvider = ({ children }) => {
             ? updatedData.learnings
             : (updatedData.learnings || '').split('\n').filter(Boolean);
 
+          const defaultRepoSlug = (p.id || p.title || 'project').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+          const defaultGithub = `https://github.com/SathasivamB/${defaultRepoSlug}`;
+          const updatedGithub = updatedData.github !== undefined
+            ? (updatedData.github && updatedData.github.trim() ? updatedData.github.trim() : defaultGithub)
+            : (p.github || defaultGithub);
+
           return {
             ...p,
             ...updatedData,
+            github: updatedGithub,
             features: parsedFeatures.length ? parsedFeatures : p.features,
             challenges: parsedChallenges.length ? parsedChallenges : p.challenges,
             learnings: parsedLearnings.length ? parsedLearnings : p.learnings,
