@@ -6,6 +6,7 @@ const AdminOverview = ({
   messages,
   discoveredDeployments,
   vercelSyncLogs,
+  isSupabaseReady,
   setActiveTab,
   onOpenAddProject,
   onOpenAddCert,
@@ -225,6 +226,42 @@ const AdminOverview = ({
           <h4 style={{ fontSize: '16px', fontWeight: '700', margin: '0 0 16px 0' }}>Quick Automation Utilities</h4>
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div
+              style={{
+                padding: '14px',
+                borderRadius: '12px',
+                border: isSupabaseReady ? '1px solid #bbf7d0' : '1px solid #e5e7eb',
+                background: isSupabaseReady ? '#f0fdf4' : '#f8fafc',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}
+            >
+              <div>
+                <strong style={{ fontSize: '13.5px', color: isSupabaseReady ? '#166534' : '#111827' }}>
+                  Supabase Cloud Database
+                </strong>
+                <p style={{ fontSize: '12px', color: isSupabaseReady ? '#15803d' : '#6b7280', margin: '2px 0 0 0' }}>
+                  {isSupabaseReady ? '● Cloud Database connected & syncing' : '○ Local mode (Connect to Supabase)'}
+                </p>
+              </div>
+              <button
+                onClick={() => setActiveTab('settings')}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: '16px',
+                  background: isSupabaseReady ? '#16a34a' : '#4b5563',
+                  color: '#ffffff',
+                  border: 'none',
+                  fontSize: '12px',
+                  fontWeight: '600',
+                  cursor: 'pointer'
+                }}
+              >
+                {isSupabaseReady ? 'Manage' : 'Connect'}
+              </button>
+            </div>
+
             <div
               style={{
                 padding: '14px',

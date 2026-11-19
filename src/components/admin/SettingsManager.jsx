@@ -1,11 +1,33 @@
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 
-const SettingsManager = ({ vercelToken, setVercelToken, syncVercelProjects, isSyncing, resumeUrl, updateResumeUrl }) => {
+const SettingsManager = ({
+  vercelToken,
+  setVercelToken,
+  syncVercelProjects,
+  isSyncing,
+  resumeUrl,
+  updateResumeUrl,
+  supabaseConfig,
+  isSupabaseReady,
+  isSupabaseSyncing,
+  supabaseLastSynced,
+  updateSupabaseCredentials,
+  pushAllLocalDataToSupabase,
+  refreshFromSupabase,
+  testSupabaseConnection,
+  SUPABASE_SCHEMA_SQL
+}) => {
   const [tokenInput, setTokenInput] = useState(vercelToken || '');
   const [resumeUrlInput, setResumeUrlInput] = useState(
     resumeUrl || 'https://drive.google.com/file/d/19Hj4HohPt5XfuQLU2XmZPS9IAyOu889y/view?usp=sharing'
   );
+
+  // Supabase Form State
+  const [supabaseUrlInput, setSupabaseUrlInput] = useState(supabaseConfig?.url || '');
+  const [supabaseKeyInput, setSupabaseKeyInput] = useState(supabaseConfig?.anonKey || '');
+  const [isTestingSupabase, setIsTestingSupabase] = useState(false);
+  const [showSqlViewer, setShowSqlViewer] = useState(false);
 
   const handleSaveToken = (e) => {
     e.preventDefault();
@@ -34,6 +56,57 @@ const SettingsManager = ({ vercelToken, setVercelToken, syncVercelProjects, isSy
     }
   };
 
+  const handleSaveSupabase = (e) => {
+    e.preventDefault();
+    if (updateSupabaseCredentials) {
+      updateSupabaseCredentials(supabaseUrlInput.trim(), supabaseKeyInput.trim());
+      toast.success('Supabase credentials saved successfully!');
+    }
+  };
+
+  const handleTestSupabase = async () => {
+    setIsTestingSupabase(true);
+    if (testSupabaseConnection) {
+      const res = await testSupabaseConnection(supabaseUrlInput.trim(), supabaseKeyInput.trim());
+      setIsTestingSupabase(false);
+      if (res.success) {
+        if (res.tableWarning) {
+          toast.warn(res.message);
+        } else {
+          toast.success(res.message || 'Connected to Supabase successfully!');
+        }
+      } else {
+        toast.error(res.error || 'Connection failed.');
+      }
+    } else {
+      setIsTestingSupabase(false);
+    }
+  };
+
+  const handlePushToSupabase = async () => {
+    if (!isSupabaseReady) {
+      toast.error('Please configure and save your Supabase URL and Anon Key first.');
+      return;
+    }
+    if (window.confirm('Push all local projects, certificates, messages, and resume settings to your Supabase cloud database? This will seed or update your remote database.')) {
+      if (pushAllLocalDataToSupabase) {
+        const res = await pushAllLocalDataToSupabase();
+        if (res.success) {
+          toast.success(`Synced ${res.count} items to Supabase cloud database!`);
+        } else {
+          toast.error(res.error || 'Failed to push to Supabase.');
+        }
+      }
+    }
+  };
+
+  const handleCopySql = () => {
+    if (SUPABASE_SCHEMA_SQL) {
+      navigator.clipboard.writeText(SUPABASE_SCHEMA_SQL);
+      toast.success('SQL Setup Script copied! Paste it into your Supabase SQL Editor and click Run.');
+    }
+  };
+
   return (
     <div>
       {/* Header */}
@@ -47,6 +120,174 @@ const SettingsManager = ({ vercelToken, setVercelToken, syncVercelProjects, isSy
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '24px' }}>
+        {/* Supabase Cloud PostgreSQL Database */}
+        <div style={{ background: '#ffffff', padding: '24px', borderRadius: '16px', border: '1.5px solid ' + (isSupabaseReady ? '#10b981' : '#e5e7eb'), gridColumn: '1 / -1', boxShadow: isSupabaseReady ? '0 4px 20px rgba(16, 185, 129, 0.08)' : 'none' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <span style={{ fontSize: '26px' }}>🗄️</span>
+              <div>
+                <h4 style={{ fontSize: '17px', fontWeight: '800', margin: 0, color: '#111827' }}>
+                  Supabase Cloud PostgreSQL Database
+                </h4>
+                <span style={{ fontSize: '12px', color: isSupabaseReady ? '#16a34a' : '#d97706', fontWeight: '700' }}>
+                  {isSupabaseReady ? '● Cloud Database Active & Connected' : '○ Local Mode (Offline Storage Active)'}
+                  {supabaseLastSynced && ` • Last synced at ${supabaseLastSynced}`}
+                </span>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={handleCopySql}
+                style={{
+                  height: '34px',
+                  padding: '0 14px',
+                  borderRadius: '18px',
+                  background: '#f0fdf4',
+                  color: '#15803d',
+                  border: '1px solid #bbf7d0',
+                  fontSize: '12px',
+                  fontWeight: '600',
+                  cursor: 'pointer'
+                }}
+              >
+                📋 Copy SQL Schema Script
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowSqlViewer(!showSqlViewer)}
+                style={{
+                  height: '34px',
+                  padding: '0 14px',
+                  borderRadius: '18px',
+                  background: '#f3f4f6',
+                  color: '#374151',
+                  border: '1px solid #e5e7eb',
+                  fontSize: '12px',
+                  fontWeight: '600',
+                  cursor: 'pointer'
+                }}
+              >
+                {showSqlViewer ? 'Hide SQL' : 'View SQL ▾'}
+              </button>
+            </div>
+          </div>
+
+          <p style={{ fontSize: '13px', color: '#4b5563', lineHeight: '1.5', margin: '0 0 16px 0' }}>
+            Connect your free Supabase project to store contact inquiries, project edits, and certificates in a live PostgreSQL database in the cloud. Changes made on any device sync in real-time.
+          </p>
+
+          <form onSubmit={handleSaveSupabase}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px', marginBottom: '16px' }}>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Supabase Project URL</label>
+                <input
+                  type="url"
+                  className="form-input"
+                  value={supabaseUrlInput}
+                  onChange={(e) => setSupabaseUrlInput(e.target.value)}
+                  placeholder="https://xyzcompany.supabase.co"
+                />
+              </div>
+
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Supabase Anon / Public Key</label>
+                <input
+                  type="password"
+                  className="form-input"
+                  value={supabaseKeyInput}
+                  onChange={(e) => setSupabaseKeyInput(e.target.value)}
+                  placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <button
+                type="submit"
+                className="contact-submit-btn"
+                style={{ height: '38px', fontSize: '13px', minWidth: '130px' }}
+              >
+                Save Supabase Keys
+              </button>
+
+              <button
+                type="button"
+                onClick={handleTestSupabase}
+                disabled={isTestingSupabase}
+                className="contact-reset-btn"
+                style={{ height: '38px', fontSize: '13px', minWidth: '130px' }}
+              >
+                {isTestingSupabase ? 'Testing...' : 'Test Connection'}
+              </button>
+
+              <button
+                type="button"
+                onClick={handlePushToSupabase}
+                disabled={isSupabaseSyncing}
+                style={{
+                  height: '38px',
+                  padding: '0 16px',
+                  borderRadius: '20px',
+                  background: '#3b82f6',
+                  color: '#ffffff',
+                  border: 'none',
+                  fontSize: '13px',
+                  fontWeight: '600',
+                  cursor: isSupabaseSyncing ? 'not-allowed' : 'pointer'
+                }}
+              >
+                {isSupabaseSyncing ? 'Syncing...' : 'Push Local Portfolio to Cloud ☁️'}
+              </button>
+
+              {isSupabaseReady && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (refreshFromSupabase) {
+                      await refreshFromSupabase();
+                      toast.success('Pulled latest data from Supabase!');
+                    }
+                  }}
+                  disabled={isSupabaseSyncing}
+                  className="contact-reset-btn"
+                  style={{ height: '38px', fontSize: '13px' }}
+                >
+                  🔄 Pull from Cloud
+                </button>
+              )}
+            </div>
+          </form>
+
+          {showSqlViewer && (
+            <div style={{ marginTop: '18px', padding: '16px', background: '#0f172a', borderRadius: '12px', color: '#f8fafc' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#93c5fd' }}>SQL Setup Script (PostgreSQL / Supabase RLS)</span>
+                <button
+                  type="button"
+                  onClick={handleCopySql}
+                  style={{ background: '#3b82f6', color: '#fff', border: 'none', borderRadius: '6px', padding: '4px 10px', fontSize: '11px', cursor: 'pointer', fontWeight: 'bold' }}
+                >
+                  Copy Script
+                </button>
+              </div>
+              <pre style={{ margin: 0, fontSize: '11.5px', maxHeight: '200px', overflowY: 'auto', fontFamily: 'monospace', lineHeight: '1.4' }}>
+                {SUPABASE_SCHEMA_SQL}
+              </pre>
+            </div>
+          )}
+
+          <div style={{ marginTop: '16px', borderTop: '1px solid #f3f4f6', paddingTop: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <span style={{ fontSize: '12px', color: '#6b7280' }}>
+              Need a database? Create a free project at <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" style={{ color: '#2563eb', fontWeight: '600' }}>supabase.com ↗</a>
+            </span>
+            <span style={{ fontSize: '12px', color: '#10b981', fontWeight: '600' }}>
+              ✓ Auto-Fallback Active: Site works offline even without Supabase
+            </span>
+          </div>
+        </div>
+
         {/* Vercel API Integration */}
         <div style={{ background: '#ffffff', padding: '24px', borderRadius: '16px', border: '1.5px solid #e5e7eb' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>

@@ -1,7 +1,97 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { certificatesList } from '../data/certificatesData';
+import {
+  getSupabaseClient,
+  isSupabaseConfigured,
+  getSupabaseConfig,
+  saveSupabaseConfig,
+  testSupabaseConnection,
+  SUPABASE_SCHEMA_SQL
+} from '../lib/supabaseClient';
 
 const PortfolioContext = createContext();
+
+// Convert from Supabase DB schema to Portfolio App format
+const mapDbProjectToApp = (dbP) => ({
+  id: dbP.id,
+  title: dbP.title,
+  tagline: dbP.tagline || '',
+  desc: dbP.desc || '',
+  desc2: dbP.desc2 || '',
+  tech: Array.isArray(dbP.tech) ? dbP.tech : [],
+  features: Array.isArray(dbP.features) ? dbP.features : [],
+  challenges: Array.isArray(dbP.challenges) ? dbP.challenges : [],
+  learnings: Array.isArray(dbP.learnings) ? dbP.learnings : [],
+  links: dbP.links || '',
+  github: dbP.github || '',
+  isPublished: dbP.is_published !== false,
+  vercelStatus: dbP.vercel_status || 'READY',
+  vercelUrl: dbP.vercel_url || '',
+  isVercelSynced: Boolean(dbP.is_vercel_synced),
+  lastDeployedAt: dbP.last_deployed_at || ''
+});
+
+// Convert from Portfolio App format to Supabase DB schema
+const mapAppProjectToDb = (appP) => ({
+  id: appP.id,
+  title: appP.title,
+  tagline: appP.tagline || '',
+  desc: appP.desc || '',
+  desc2: appP.desc2 || '',
+  tech: Array.isArray(appP.tech) ? appP.tech : [],
+  features: Array.isArray(appP.features) ? appP.features : [],
+  challenges: Array.isArray(appP.challenges) ? appP.challenges : [],
+  learnings: Array.isArray(appP.learnings) ? appP.learnings : [],
+  links: appP.links || '',
+  github: appP.github || '',
+  is_published: appP.isPublished !== false,
+  vercel_status: appP.vercelStatus || 'READY',
+  vercel_url: appP.vercelUrl || '',
+  is_vercel_synced: Boolean(appP.isVercelSynced),
+  last_deployed_at: appP.lastDeployedAt || '',
+  updated_at: new Date().toISOString()
+});
+
+const mapDbCertToApp = (dbC) => ({
+  id: dbC.id,
+  slug: dbC.slug || dbC.id,
+  title: dbC.title,
+  institution: dbC.institution || 'Verified Issuer',
+  category: dbC.category || 'Web Development',
+  grade: dbC.grade || 'Verified',
+  completed: dbC.completed || '',
+  img: dbC.img || '',
+  link: dbC.link || '',
+  linkedinUrl: dbC.linkedin_url || dbC.link || '',
+  skills: Array.isArray(dbC.skills) ? dbC.skills : [],
+  desc: dbC.desc || '',
+  addedVia: dbC.added_via || 'manual'
+});
+
+const mapAppCertToDb = (appC) => ({
+  id: appC.id,
+  slug: appC.slug || appC.id,
+  title: appC.title,
+  institution: appC.institution || 'Verified Issuer',
+  category: appC.category || 'Web Development',
+  grade: appC.grade || 'Verified',
+  completed: appC.completed || '',
+  img: appC.img || '',
+  link: appC.link || '',
+  linkedin_url: appC.linkedinUrl || appC.link || '',
+  skills: Array.isArray(appC.skills) ? appC.skills : (appC.skills || '').split(',').map(s => s.trim()).filter(Boolean),
+  desc: appC.desc || '',
+  added_via: appC.addedVia || 'manual'
+});
+
+const mapDbMessageToApp = (dbM) => ({
+  id: dbM.id,
+  name: dbM.name,
+  email: dbM.email,
+  message: dbM.message,
+  read: Boolean(dbM.read),
+  timestamp: dbM.created_at || new Date().toISOString()
+});
 
 const INITIAL_PROJECTS = [
   {
@@ -241,6 +331,129 @@ export const PortfolioProvider = ({ children }) => {
     } catch (e) {
       console.error(e);
     }
+
+    if (isSupabaseConfigured()) {
+      const client = getSupabaseClient();
+      if (client) {
+        client.from('portfolio_settings').upsert({
+          key: 'resume_url',
+          value: val,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'key' }).then(({ error }) => {
+          if (error) console.warn('Supabase resume_url sync error:', error.message);
+        });
+      }
+    }
+  };
+
+  // Supabase Cloud State
+  const [supabaseConfig, setSupabaseConfigState] = useState(() => getSupabaseConfig());
+  const [isSupabaseReady, setIsSupabaseReady] = useState(() => isSupabaseConfigured());
+  const [isSupabaseSyncing, setIsSupabaseSyncing] = useState(false);
+  const [supabaseLastSynced, setSupabaseLastSynced] = useState(null);
+
+  const updateSupabaseCredentials = (url, anonKey) => {
+    saveSupabaseConfig(url, anonKey);
+    setSupabaseConfigState({ url, anonKey });
+    setIsSupabaseReady(Boolean(url && anonKey && url.startsWith('http')));
+  };
+
+  // Initial cloud fetch from Supabase
+  const refreshFromSupabase = useCallback(async () => {
+    if (!isSupabaseConfigured()) return;
+
+    const client = getSupabaseClient();
+    if (!client) return;
+
+    setIsSupabaseSyncing(true);
+    try {
+      // 1. Fetch Projects
+      const { data: dbProjects, error: pErr } = await client.from('projects').select('*').order('updated_at', { ascending: false });
+      if (!pErr && dbProjects && dbProjects.length > 0) {
+        setProjects(dbProjects.map(mapDbProjectToApp));
+      }
+
+      // 2. Fetch Certificates
+      const { data: dbCerts, error: cErr } = await client.from('certificates').select('*').order('created_at', { ascending: false });
+      if (!cErr && dbCerts && dbCerts.length > 0) {
+        setCertificates(dbCerts.map(mapDbCertToApp));
+      }
+
+      // 3. Fetch Messages
+      const { data: dbMessages, error: mErr } = await client.from('messages').select('*').order('created_at', { ascending: false });
+      if (!mErr && dbMessages && dbMessages.length > 0) {
+        setMessages(dbMessages.map(mapDbMessageToApp));
+      }
+
+      // 4. Fetch Settings
+      const { data: dbSettings } = await client.from('portfolio_settings').select('*');
+      if (dbSettings) {
+        const resumeSetting = dbSettings.find(s => s.key === 'resume_url');
+        if (resumeSetting && resumeSetting.value) {
+          setResumeUrlState(resumeSetting.value);
+        }
+      }
+
+      setSupabaseLastSynced(new Date().toLocaleTimeString());
+    } catch (err) {
+      console.warn('Supabase fetch error:', err);
+    } finally {
+      setIsSupabaseSyncing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isSupabaseReady) {
+      refreshFromSupabase();
+    }
+  }, [isSupabaseReady, refreshFromSupabase]);
+
+  const pushAllLocalDataToSupabase = async () => {
+    const client = getSupabaseClient();
+    if (!client) {
+      return { success: false, error: 'Supabase client is not configured. Please save your Project URL and Anon Key first.' };
+    }
+
+    setIsSupabaseSyncing(true);
+    try {
+      // 1. Upsert Projects
+      const dbProjects = projects.map(mapAppProjectToDb);
+      const { error: projErr } = await client.from('projects').upsert(dbProjects, { onConflict: 'id' });
+      if (projErr) throw projErr;
+
+      // 2. Upsert Certificates
+      const dbCerts = certificates.map(mapAppCertToDb);
+      const { error: certErr } = await client.from('certificates').upsert(dbCerts, { onConflict: 'id' });
+      if (certErr) throw certErr;
+
+      // 3. Upsert Messages
+      if (messages.length > 0) {
+        const dbMessages = messages.map(m => ({
+          id: m.id,
+          name: m.name,
+          email: m.email,
+          message: m.message,
+          read: Boolean(m.read)
+        }));
+        await client.from('messages').upsert(dbMessages, { onConflict: 'id' });
+      }
+
+      // 4. Upsert Settings
+      if (resumeUrl) {
+        await client.from('portfolio_settings').upsert({
+          key: 'resume_url',
+          value: resumeUrl,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'key' });
+      }
+
+      setSupabaseLastSynced(new Date().toLocaleTimeString());
+      return { success: true, count: projects.length + certificates.length };
+    } catch (err) {
+      return { success: false, error: err.message || 'Failed to push data to Supabase.' };
+    } finally {
+      setIsSupabaseSyncing(false);
+    }
   };
 
   // LocalStorage Sync
@@ -288,7 +501,21 @@ export const PortfolioProvider = ({ children }) => {
   // Toggle Publish Status
   const toggleProjectPublish = (id) => {
     setProjects(prev =>
-      prev.map(p => (p.id === id ? { ...p, isPublished: p.isPublished === false ? true : false } : p))
+      prev.map(p => {
+        if (p.id === id) {
+          const nextPub = p.isPublished === false;
+          if (isSupabaseConfigured()) {
+            const client = getSupabaseClient();
+            if (client) {
+              client.from('projects').update({ is_published: nextPub }).eq('id', id).then(({ error }) => {
+                if (error) console.warn('Supabase toggleProjectPublish error:', error);
+              });
+            }
+          }
+          return { ...p, isPublished: nextPub };
+        }
+        return p;
+      })
     );
   };
 
@@ -440,6 +667,14 @@ export const PortfolioProvider = ({ children }) => {
       tech: Array.isArray(newProject.tech) ? newProject.tech : (newProject.tech || '').split(',').map(s => s.trim()).filter(Boolean)
     };
     setProjects(prev => [projectWithId, ...prev]);
+    if (isSupabaseConfigured()) {
+      const client = getSupabaseClient();
+      if (client) {
+        client.from('projects').upsert([mapAppProjectToDb(projectWithId)], { onConflict: 'id' }).then(({ error }) => {
+          if (error) console.warn('Supabase addProject error:', error.message);
+        });
+      }
+    }
     return projectWithId;
   };
 
@@ -463,7 +698,7 @@ export const PortfolioProvider = ({ children }) => {
             ? (updatedData.github && updatedData.github.trim() ? updatedData.github.trim() : defaultGithub)
             : (p.github || defaultGithub);
 
-          return {
+          const updatedObj = {
             ...p,
             ...updatedData,
             github: updatedGithub,
@@ -474,6 +709,17 @@ export const PortfolioProvider = ({ children }) => {
               ? updatedData.tech
               : (updatedData.tech || '').split(',').map(s => s.trim()).filter(Boolean)
           };
+
+          if (isSupabaseConfigured()) {
+            const client = getSupabaseClient();
+            if (client) {
+              client.from('projects').upsert([mapAppProjectToDb(updatedObj)], { onConflict: 'id' }).then(({ error }) => {
+                if (error) console.warn('Supabase updateProject error:', error.message);
+              });
+            }
+          }
+
+          return updatedObj;
         }
         return p;
       })
@@ -482,6 +728,14 @@ export const PortfolioProvider = ({ children }) => {
 
   const deleteProject = (id) => {
     setProjects(prev => prev.filter(p => p.id !== id));
+    if (isSupabaseConfigured()) {
+      const client = getSupabaseClient();
+      if (client) {
+        client.from('projects').delete().eq('id', id).then(({ error }) => {
+          if (error) console.warn('Supabase deleteProject error:', error.message);
+        });
+      }
+    }
   };
 
   // Message Actions
@@ -493,15 +747,47 @@ export const PortfolioProvider = ({ children }) => {
       read: false
     };
     setMessages(prev => [newMsg, ...prev]);
+
+    if (isSupabaseConfigured()) {
+      const client = getSupabaseClient();
+      if (client) {
+        client.from('messages').insert([{
+          id: newMsg.id,
+          name: newMsg.name,
+          email: newMsg.email,
+          message: newMsg.message,
+          read: false
+        }]).then(({ error }) => {
+          if (error) console.warn('Supabase addMessage error:', error.message);
+        });
+      }
+    }
+
     return newMsg;
   };
 
   const markMessageAsRead = (id) => {
     setMessages(prev => prev.map(m => m.id === id ? { ...m, read: true } : m));
+    if (isSupabaseConfigured()) {
+      const client = getSupabaseClient();
+      if (client) {
+        client.from('messages').update({ read: true }).eq('id', id).then(({ error }) => {
+          if (error) console.warn('Supabase markMessageAsRead error:', error.message);
+        });
+      }
+    }
   };
 
   const deleteMessage = (id) => {
     setMessages(prev => prev.filter(m => m.id !== id));
+    if (isSupabaseConfigured()) {
+      const client = getSupabaseClient();
+      if (client) {
+        client.from('messages').delete().eq('id', id).then(({ error }) => {
+          if (error) console.warn('Supabase deleteMessage error:', error.message);
+        });
+      }
+    }
   };
 
   // Guestbook Actions
@@ -539,24 +825,53 @@ export const PortfolioProvider = ({ children }) => {
       addedVia: newCert.addedVia || 'manual'
     };
     setCertificates(prev => [certWithId, ...prev]);
+
+    if (isSupabaseConfigured()) {
+      const client = getSupabaseClient();
+      if (client) {
+        client.from('certificates').upsert([mapAppCertToDb(certWithId)], { onConflict: 'id' }).then(({ error }) => {
+          if (error) console.warn('Supabase addCertificate error:', error.message);
+        });
+      }
+    }
+
     return certWithId;
   };
 
   const deleteCertificate = (id) => {
     setCertificates(prev => prev.filter(c => c.id !== id && c.slug !== id));
+    if (isSupabaseConfigured()) {
+      const client = getSupabaseClient();
+      if (client) {
+        client.from('certificates').delete().or(`id.eq.${id},slug.eq.${id}`).then(({ error }) => {
+          if (error) console.warn('Supabase deleteCertificate error:', error.message);
+        });
+      }
+    }
   };
 
   const updateCertificate = (id, updatedData) => {
     setCertificates(prev =>
       prev.map(c => {
         if (c.id === id || c.slug === id) {
-          return {
+          const updatedObj = {
             ...c,
             ...updatedData,
             skills: updatedData.skills !== undefined
               ? (Array.isArray(updatedData.skills) ? updatedData.skills : (updatedData.skills || '').split(',').map(s => s.trim()).filter(Boolean))
               : c.skills
           };
+
+          if (isSupabaseConfigured()) {
+            const client = getSupabaseClient();
+            if (client) {
+              client.from('certificates').upsert([mapAppCertToDb(updatedObj)], { onConflict: 'id' }).then(({ error }) => {
+                if (error) console.warn('Supabase updateCertificate error:', error.message);
+              });
+            }
+          }
+
+          return updatedObj;
         }
         return c;
       })
@@ -599,7 +914,16 @@ export const PortfolioProvider = ({ children }) => {
         setVercelToken,
         syncVercelProjects,
         vercelSyncLogs,
-        discoveredDeployments
+        discoveredDeployments,
+        supabaseConfig,
+        isSupabaseReady,
+        isSupabaseSyncing,
+        supabaseLastSynced,
+        updateSupabaseCredentials,
+        pushAllLocalDataToSupabase,
+        refreshFromSupabase,
+        testSupabaseConnection,
+        SUPABASE_SCHEMA_SQL
       }}
     >
       {children}

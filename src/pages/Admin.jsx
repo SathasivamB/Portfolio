@@ -33,7 +33,16 @@ const Admin = () => {
     setVercelToken,
     syncVercelProjects,
     vercelSyncLogs,
-    discoveredDeployments
+    discoveredDeployments,
+    supabaseConfig,
+    isSupabaseReady,
+    isSupabaseSyncing,
+    supabaseLastSynced,
+    updateSupabaseCredentials,
+    pushAllLocalDataToSupabase,
+    refreshFromSupabase,
+    testSupabaseConnection,
+    SUPABASE_SCHEMA_SQL
   } = usePortfolio();
 
   const navigate = useNavigate();
@@ -113,6 +122,7 @@ const Admin = () => {
             messages={messages}
             discoveredDeployments={discoveredDeployments}
             vercelSyncLogs={vercelSyncLogs}
+            isSupabaseReady={isSupabaseReady}
             setActiveTab={setActiveTab}
             onOpenAddProject={() => {
               setActiveTab('projects');
@@ -170,6 +180,15 @@ const Admin = () => {
             isSyncing={isSyncing}
             resumeUrl={resumeUrl}
             updateResumeUrl={updateResumeUrl}
+            supabaseConfig={supabaseConfig}
+            isSupabaseReady={isSupabaseReady}
+            isSupabaseSyncing={isSupabaseSyncing}
+            supabaseLastSynced={supabaseLastSynced}
+            updateSupabaseCredentials={updateSupabaseCredentials}
+            pushAllLocalDataToSupabase={pushAllLocalDataToSupabase}
+            refreshFromSupabase={refreshFromSupabase}
+            testSupabaseConnection={testSupabaseConnection}
+            SUPABASE_SCHEMA_SQL={SUPABASE_SCHEMA_SQL}
           />
         )}
       </main>
