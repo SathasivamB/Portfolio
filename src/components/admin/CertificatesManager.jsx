@@ -9,6 +9,7 @@ const CertificatesManager = ({
   addCertificate,
   updateCertificate,
   deleteCertificate,
+  deleteCertificates,
   cleanCertificateDuplicates,
   resetCertificatesToDefault,
   showAddDrawer,
@@ -18,6 +19,10 @@ const CertificatesManager = ({
   const [certSearchTerm, setCertSearchTerm] = useState('');
   const [showLinkedInSuite, setShowLinkedInSuite] = useState(false);
   const [linkedinBatchInput, setLinkedinBatchInput] = useState('');
+
+  // Bulk Selection State
+  const [isSelectMode, setIsSelectMode] = useState(false);
+  const [selectedCertIds, setSelectedCertIds] = useState([]);
 
   // Certificate Form Fields
   const [newCertTitle, setNewCertTitle] = useState('');
@@ -168,6 +173,35 @@ const CertificatesManager = ({
     return matchesCat && matchesSearch;
   });
 
+  const toggleSelectCert = (id) => {
+    setSelectedCertIds(prev =>
+      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+    );
+  };
+
+  const handleToggleSelectAll = () => {
+    if (filteredCerts.length > 0 && selectedCertIds.length === filteredCerts.length) {
+      setSelectedCertIds([]);
+    } else {
+      setSelectedCertIds(filteredCerts.map(c => c.id));
+    }
+  };
+
+  const handleDeleteSelected = () => {
+    if (selectedCertIds.length === 0) return;
+    const count = selectedCertIds.length;
+    if (window.confirm(`Are you sure you want to permanently delete ${count} selected certificate${count > 1 ? 's' : ''}?`)) {
+      if (typeof deleteCertificates === 'function') {
+        deleteCertificates(selectedCertIds);
+      } else {
+        selectedCertIds.forEach(id => deleteCertificate(id));
+      }
+      toast.success(`Deleted ${count} certificate${count > 1 ? 's' : ''}!`);
+      setSelectedCertIds([]);
+      setIsSelectMode(false);
+    }
+  };
+
   return (
     <div>
       {/* Header */}
@@ -206,6 +240,32 @@ const CertificatesManager = ({
             style={{ height: '40px', minWidth: '140px', fontSize: '13px' }}
           >
             {showAddDrawer ? '✕ Close Form' : '+ Add Certificate'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              const next = !isSelectMode;
+              setIsSelectMode(next);
+              if (!next) setSelectedCertIds([]);
+            }}
+            style={{
+              height: '40px',
+              padding: '0 16px',
+              borderRadius: '20px',
+              border: isSelectMode ? '1.5px solid #e11d48' : '1px solid #e5e7eb',
+              background: isSelectMode ? '#ffe4e6' : '#ffffff',
+              color: isSelectMode ? '#e11d48' : '#374151',
+              fontWeight: '600',
+              fontSize: '13px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px'
+            }}
+            title="Select multiple certificates to delete"
+          >
+            {isSelectMode ? '✕ Exit Selection' : '☑️ Select to Delete'}
           </button>
 
           <button
@@ -661,6 +721,106 @@ const CertificatesManager = ({
         </form>
       )}
 
+      {/* Bulk Selection Actions Bar */}
+      {isSelectMode && (
+        <div
+          style={{
+            background: '#fff1f2',
+            border: '1.5px solid #fecdd3',
+            borderRadius: '14px',
+            padding: '14px 20px',
+            marginBottom: '20px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
+            boxShadow: '0 2px 8px rgba(225, 29, 72, 0.08)'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <input
+              type="checkbox"
+              id="selectAllCertsCheckbox"
+              checked={filteredCerts.length > 0 && selectedCertIds.length === filteredCerts.length}
+              onChange={handleToggleSelectAll}
+              style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#e11d48' }}
+            />
+            <label
+              htmlFor="selectAllCertsCheckbox"
+              style={{ fontWeight: '700', fontSize: '13.5px', color: '#9f1239', cursor: 'pointer' }}
+            >
+              Select All ({filteredCerts.length})
+            </label>
+            <span style={{ fontSize: '13px', color: '#be123c', fontWeight: '600', marginLeft: '6px' }}>
+              • {selectedCertIds.length} certificate{selectedCertIds.length === 1 ? '' : 's'} selected
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+            {selectedCertIds.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSelectedCertIds([])}
+                style={{
+                  background: '#ffffff',
+                  border: '1px solid #fda4af',
+                  color: '#9f1239',
+                  padding: '6px 14px',
+                  borderRadius: '16px',
+                  fontSize: '12.5px',
+                  fontWeight: '600',
+                  cursor: 'pointer'
+                }}
+              >
+                Clear Selection
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleDeleteSelected}
+              disabled={selectedCertIds.length === 0}
+              style={{
+                background: selectedCertIds.length === 0 ? '#fda4af' : '#e11d48',
+                color: '#ffffff',
+                border: 'none',
+                padding: '8px 20px',
+                borderRadius: '20px',
+                fontSize: '13px',
+                fontWeight: '700',
+                cursor: selectedCertIds.length === 0 ? 'not-allowed' : 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                boxShadow: selectedCertIds.length > 0 ? '0 2px 8px rgba(225, 29, 72, 0.35)' : 'none'
+              }}
+            >
+              🗑️ Delete Selected ({selectedCertIds.length})
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsSelectMode(false);
+                setSelectedCertIds([]);
+              }}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#6b7280',
+                fontSize: '13px',
+                cursor: 'pointer',
+                padding: '6px 10px',
+                fontWeight: '500'
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Search & Filter Bar */}
       <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap' }}>
         <input
@@ -713,138 +873,217 @@ const CertificatesManager = ({
 
       {/* Certificates Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '20px' }}>
-        {filteredCerts.map((cert) => (
-          <div
-            key={cert.id}
-            style={{
-              background: '#ffffff',
-              borderRadius: '16px',
-              border: '1.5px solid #e5e7eb',
-              overflow: 'hidden',
-              display: 'flex',
-              flexDirection: 'column',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.04)'
-            }}
-          >
-            <div style={{ position: 'relative', height: '180px', background: '#f3f4f6', overflow: 'hidden' }}>
-              <img
-                src={cert.img || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80'}
-                alt={cert.title}
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.src = 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80';
-                }}
-              />
-              <span
-                style={{
-                  position: 'absolute',
-                  top: '12px',
-                  left: '12px',
-                  background: 'rgba(255,255,255,0.95)',
-                  color: '#6d28d9',
-                  fontWeight: '600',
-                  fontSize: '11px',
-                  padding: '3px 10px',
-                  borderRadius: '12px',
-                  backdropFilter: 'blur(4px)'
-                }}
-              >
-                {cert.category}
-              </span>
-              <span
-                style={{
-                  position: 'absolute',
-                  top: '12px',
-                  right: '12px',
-                  background: '#0a66c2',
-                  color: '#ffffff',
-                  fontWeight: '600',
-                  fontSize: '10px',
-                  padding: '3px 8px',
-                  borderRadius: '12px'
-                }}
-              >
-                LinkedIn Verified ✓
-              </span>
-            </div>
+        {filteredCerts.map((cert) => {
+          const isSelected = selectedCertIds.includes(cert.id);
+          return (
+            <div
+              key={cert.id}
+              onClick={() => {
+                if (isSelectMode) toggleSelectCert(cert.id);
+              }}
+              style={{
+                background: isSelected ? '#fff5f5' : '#ffffff',
+                borderRadius: '16px',
+                border: isSelected
+                  ? '2px solid #e11d48'
+                  : isSelectMode
+                  ? '1.5px dashed #fda4af'
+                  : '1.5px solid #e5e7eb',
+                overflow: 'hidden',
+                display: 'flex',
+                flexDirection: 'column',
+                boxShadow: isSelected
+                  ? '0 0 0 3px rgba(225, 29, 72, 0.15), 0 4px 12px rgba(0,0,0,0.08)'
+                  : '0 2px 8px rgba(0,0,0,0.04)',
+                cursor: isSelectMode ? 'pointer' : 'default',
+                transition: 'all 0.15s ease',
+                position: 'relative'
+              }}
+            >
+              <div style={{ position: 'relative', height: '180px', background: '#f3f4f6', overflow: 'hidden' }}>
+                {/* Floating Checkbox when in Select Mode */}
+                {isSelectMode && (
+                  <div
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleSelectCert(cert.id);
+                    }}
+                    style={{
+                      position: 'absolute',
+                      top: '12px',
+                      left: '12px',
+                      zIndex: 10,
+                      background: isSelected ? '#e11d48' : 'rgba(255,255,255,0.95)',
+                      color: isSelected ? '#ffffff' : '#374151',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '4px 10px',
+                      borderRadius: '20px',
+                      boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
+                      cursor: 'pointer',
+                      fontWeight: '700',
+                      fontSize: '11px'
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => toggleSelectCert(cert.id)}
+                      style={{ width: '15px', height: '15px', cursor: 'pointer', accentColor: '#e11d48' }}
+                    />
+                    <span>{isSelected ? 'Selected' : 'Select'}</span>
+                  </div>
+                )}
 
-            <div style={{ padding: '18px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-              <div>
-                <h4 style={{ fontSize: '15.5px', margin: '0 0 6px 0', color: '#111827', fontWeight: '700' }}>{cert.title}</h4>
-                <p style={{ fontSize: '13px', color: '#6b7280', margin: '0 0 8px 0' }}>{cert.institution}</p>
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '11px', background: '#f3f4f6', color: '#374151', padding: '2px 8px', borderRadius: '6px' }}>
-                    📅 {cert.completed}
-                  </span>
-                  {cert.grade && (
-                    <span style={{ fontSize: '11px', background: '#ecfdf5', color: '#047857', padding: '2px 8px', borderRadius: '6px', fontWeight: 'bold' }}>
-                      Grade: {cert.grade}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '12px', borderTop: '1px solid #f3f4f6' }}>
-                <Link
-                  to={`/certificates/${cert.id}`}
-                  target="_blank"
-                  style={{ fontSize: '12.5px', color: '#7c3aed', fontWeight: '600', textDecoration: 'none' }}
+                <img
+                  src={cert.img || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80'}
+                  alt={cert.title}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80';
+                  }}
+                />
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: '12px',
+                    left: isSelectMode ? '106px' : '12px',
+                    background: 'rgba(255,255,255,0.95)',
+                    color: '#6d28d9',
+                    fontWeight: '600',
+                    fontSize: '11px',
+                    padding: '3px 10px',
+                    borderRadius: '12px',
+                    backdropFilter: 'blur(4px)',
+                    transition: 'left 0.2s ease'
+                  }}
                 >
-                  View Public ↗
-                </Link>
+                  {cert.category}
+                </span>
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: '12px',
+                    right: '12px',
+                    background: '#0a66c2',
+                    color: '#ffffff',
+                    fontWeight: '600',
+                    fontSize: '10px',
+                    padding: '3px 8px',
+                    borderRadius: '12px'
+                  }}
+                >
+                  LinkedIn Verified ✓
+                </span>
+              </div>
 
-                <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                  <button
-                    onClick={() => handleStartEdit(cert)}
-                    style={{
-                      background: '#f5f3ff',
-                      color: '#7c3aed',
-                      border: '1px solid #ddd6fe',
-                      padding: '4px 10px',
-                      borderRadius: '12px',
-                      fontSize: '11px',
-                      cursor: 'pointer',
-                      fontWeight: '600'
-                    }}
+              <div style={{ padding: '18px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                <div>
+                  <h4 style={{ fontSize: '15.5px', margin: '0 0 6px 0', color: '#111827', fontWeight: '700' }}>{cert.title}</h4>
+                  <p style={{ fontSize: '13px', color: '#6b7280', margin: '0 0 8px 0' }}>{cert.institution}</p>
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '11px', background: '#f3f4f6', color: '#374151', padding: '2px 8px', borderRadius: '6px' }}>
+                      📅 {cert.completed}
+                    </span>
+                    {cert.grade && (
+                      <span style={{ fontSize: '11px', background: '#ecfdf5', color: '#047857', padding: '2px 8px', borderRadius: '6px', fontWeight: 'bold' }}>
+                        Grade: {cert.grade}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '12px', borderTop: '1px solid #f3f4f6' }}>
+                  <Link
+                    to={`/certificates/${cert.id}`}
+                    target="_blank"
+                    onClick={(e) => e.stopPropagation()}
+                    style={{ fontSize: '12.5px', color: '#7c3aed', fontWeight: '600', textDecoration: 'none' }}
                   >
-                    ✏️ Edit
-                  </button>
-                  {cert.link && (
-                    <a
-                      href={cert.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ fontSize: '12px', color: '#0a66c2', fontWeight: '500' }}
+                    View Public ↗
+                  </Link>
+
+                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (!isSelectMode) setIsSelectMode(true);
+                        toggleSelectCert(cert.id);
+                      }}
+                      style={{
+                        background: isSelected ? '#ffe4e6' : '#f3f4f6',
+                        color: isSelected ? '#e11d48' : '#374151',
+                        border: isSelected ? '1px solid #fecdd3' : '1px solid #e5e7eb',
+                        padding: '4px 10px',
+                        borderRadius: '12px',
+                        fontSize: '11px',
+                        cursor: 'pointer',
+                        fontWeight: '600'
+                      }}
+                      title="Select certificate to delete"
                     >
-                      Verify ↗
-                    </a>
-                  )}
-                  <button
-                    onClick={() => {
-                      if (window.confirm(`Delete certificate "${cert.title}"?`)) {
-                        deleteCertificate(cert.id);
-                        toast.info('Certificate removed.');
-                      }
-                    }}
-                    style={{
-                      background: '#fee2e2',
-                      color: '#dc2626',
-                      border: 'none',
-                      padding: '4px 10px',
-                      borderRadius: '12px',
-                      fontSize: '11px',
-                      cursor: 'pointer',
-                      fontWeight: '600'
-                    }}
-                  >
-                    Delete
-                  </button>
+                      {isSelected ? '✓ Selected' : 'Select'}
+                    </button>
+
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleStartEdit(cert);
+                      }}
+                      style={{
+                        background: '#f5f3ff',
+                        color: '#7c3aed',
+                        border: '1px solid #ddd6fe',
+                        padding: '4px 10px',
+                        borderRadius: '12px',
+                        fontSize: '11px',
+                        cursor: 'pointer',
+                        fontWeight: '600'
+                      }}
+                    >
+                      ✏️ Edit
+                    </button>
+                    {cert.link && (
+                      <a
+                        href={cert.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        style={{ fontSize: '12px', color: '#0a66c2', fontWeight: '500' }}
+                      >
+                        Verify ↗
+                      </a>
+                    )}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (window.confirm(`Delete certificate "${cert.title}"?`)) {
+                          deleteCertificate(cert.id);
+                          toast.info('Certificate removed.');
+                        }
+                      }}
+                      style={{
+                        background: '#fee2e2',
+                        color: '#dc2626',
+                        border: 'none',
+                        padding: '4px 10px',
+                        borderRadius: '12px',
+                        fontSize: '11px',
+                        cursor: 'pointer',
+                        fontWeight: '600'
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

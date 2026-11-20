@@ -26,6 +26,7 @@ const Admin = () => {
     addCertificate,
     updateCertificate,
     deleteCertificate,
+    deleteCertificates,
     cleanCertificateDuplicates,
     resetCertificatesToDefault,
     resumeUrl,
@@ -174,6 +175,7 @@ const Admin = () => {
             addCertificate={addCertificate}
             updateCertificate={updateCertificate}
             deleteCertificate={deleteCertificate}
+            deleteCertificates={deleteCertificates}
             cleanCertificateDuplicates={cleanCertificateDuplicates}
             resetCertificatesToDefault={resetCertificatesToDefault}
             showAddDrawer={showAddCertDrawer}

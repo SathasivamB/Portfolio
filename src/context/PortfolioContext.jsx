@@ -897,6 +897,20 @@ export const PortfolioProvider = ({ children }) => {
     }
   }, []);
 
+  const deleteCertificates = useCallback((ids) => {
+    if (!Array.isArray(ids) || ids.length === 0) return;
+    const idSet = new Set(ids);
+    setCertificates(prev => prev.filter(c => !idSet.has(c.id) && !idSet.has(c.slug)));
+    if (isSupabaseConfigured()) {
+      const client = getSupabaseClient();
+      if (client) {
+        client.from('certificates').delete().in('id', ids).then(({ error }) => {
+          if (error) console.warn('Supabase deleteCertificates error:', error.message);
+        });
+      }
+    }
+  }, []);
+
   const updateCertificate = useCallback((id, updatedData) => {
     let updatedObj = null;
     setCertificates(prev =>
@@ -969,6 +983,7 @@ export const PortfolioProvider = ({ children }) => {
         addCertificate,
         updateCertificate,
         deleteCertificate,
+        deleteCertificates,
         cleanCertificateDuplicates,
         resetCertificatesToDefault,
         resumeUrl,
