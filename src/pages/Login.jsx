@@ -47,7 +47,16 @@ const Login = () => {
         {currentUser && isAdmin ? (
           <div style={{ padding: '24px', background: '#f9fafb', borderRadius: '16px', border: '1.5px solid #e5e7eb', marginTop: '20px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '16px' }}>
-              <img src={currentUser.avatar} alt={currentUser.name} style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#ede9fe' }} />
+              <img
+                src={currentUser.avatar || 'https://github.com/SathasivamB.png'}
+                alt={currentUser.name}
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = 'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix&top=shortHairShortFlat';
+                }}
+                style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#ede9fe', objectFit: 'cover' }}
+              />
               <div>
                 <h3 style={{ fontSize: '18px', fontWeight: '600' }}>{currentUser.name}</h3>
                 <p style={{ fontSize: '14px', color: '#6b7280' }}>

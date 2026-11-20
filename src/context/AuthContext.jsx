@@ -8,7 +8,20 @@ export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(() => {
     try {
       const saved = localStorage.getItem(ADMIN_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : null;
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        // Replace previous random avatar with Sathasivam's GitHub avatar
+        if (parsed.avatar && parsed.avatar.includes('dicebear.com/7.x/avataaars/svg?seed=Sathasivam')) {
+          parsed.avatar = 'https://github.com/SathasivamB.png';
+          try {
+            localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(parsed));
+          } catch (e) {
+            console.warn(e);
+          }
+        }
+        return parsed;
+      }
+      return null;
     } catch (e) {
       return null;
     }
@@ -39,7 +52,7 @@ export const AuthProvider = ({ children }) => {
         name: 'Sathasivam B',
         email: email,
         role: 'admin',
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sathasivam',
+        avatar: 'https://github.com/SathasivamB.png',
       };
       setCurrentUser(adminUser);
       return { success: true, user: adminUser };
