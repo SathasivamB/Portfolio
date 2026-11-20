@@ -112,6 +112,44 @@ export const deduplicateCertificates = (list) => {
   return result;
 };
 
+export const isProjectMatchedWithVercel = (p, dep) => {
+  if (!p || !dep || !dep.name) return false;
+
+  const depClean = dep.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const idClean = (p.id || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const titleClean = (p.title || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  // 1. Direct or normalized match on id or title
+  if (idClean === depClean || titleClean === depClean) return true;
+
+  // 2. Normalized repeated characters (e.g. "cliipboard" vs "clipboard")
+  const squeeze = (s) => (s || '').replace(/(.)\1+/g, '$1');
+  if (squeeze(idClean) === squeeze(depClean) || squeeze(titleClean) === squeeze(depClean)) return true;
+
+  // 3. GitHub repository match
+  if (p.github) {
+    const gitClean = p.github.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (gitClean.includes(depClean) || squeeze(gitClean).includes(squeeze(depClean))) return true;
+  }
+
+  // 4. URL / Domain matching
+  if (p.vercelUrl && dep.url) {
+    const pVercel = p.vercelUrl.toLowerCase().replace(/^https?:\/\//, '').split('.')[0].replace(/[^a-z0-9]/g, '');
+    const depVercel = dep.url.toLowerCase().replace(/^https?:\/\//, '').split('.')[0].replace(/[^a-z0-9]/g, '');
+    if (pVercel && depVercel && (pVercel === depVercel || pVercel.includes(depClean) || depVercel.includes(idClean))) return true;
+  }
+  if (p.links && dep.url) {
+    const pLink = p.links.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (pLink.includes(depClean) || depClean.includes(pLink)) return true;
+  }
+
+  // 5. Significant token or substring match (e.g. "portfolio" in "portfolio-maker" or "satha-portfolio")
+  if (idClean.length >= 5 && depClean.includes(idClean)) return true;
+  if (depClean.length >= 5 && idClean.includes(depClean)) return true;
+
+  return false;
+};
+
 const INITIAL_PROJECTS = [
   {
     id: 'online_cliipboard',
@@ -565,10 +603,7 @@ export const PortfolioProvider = ({ children }) => {
         const discovered = [];
         setProjects(prev => {
           return prev.map(localProj => {
-            const matched = vProjects.find(
-              vp => vp.name.toLowerCase() === localProj.id.toLowerCase() ||
-                    vp.name.toLowerCase() === localProj.title.toLowerCase().replace(/[^a-z0-9]/g, '')
-            );
+            const matched = vProjects.find(vp => isProjectMatchedWithVercel(localProj, vp));
 
             if (matched) {
               const prodUrl = matched.targets?.production?.url

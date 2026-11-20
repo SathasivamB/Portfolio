@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { isProjectMatchedWithVercel } from '../../context/PortfolioContext';
 
 const ProjectsManager = ({
   projects,
@@ -114,9 +115,21 @@ const ProjectsManager = ({
   };
 
   const handleImportVercel = (dep) => {
+    const existing = projects.find((p) => isProjectMatchedWithVercel(p, dep));
+    if (existing) {
+      updateProject(existing.id, {
+        vercelUrl: dep.url,
+        vercelStatus: 'READY',
+        isVercelSynced: true
+      });
+      toast.info(`Project "${existing.title}" is already in your portfolio (linked to Vercel)!`);
+      return;
+    }
+
     const formattedTitle = dep.name.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
     const repoSlug = dep.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     addProject({
+      id: dep.name,
       title: formattedTitle,
       tagline: `Deployed on Vercel (${dep.framework})`,
       desc: `Full-stack application deployed on Vercel platform with automatic continuous delivery.`,
@@ -238,9 +251,7 @@ const ProjectsManager = ({
                   { name: 'pogpro-3d-vault', framework: 'vite', url: 'https://pogpro-3d-vault.vercel.app', status: 'READY' }
                 ]
             ).map((dep, idx) => {
-              const isAlreadyLinked = projects.some(
-                (p) => p.id === dep.name || p.title.toLowerCase().replace(/[^a-z0-9]/g, '') === dep.name.replace(/[^a-z0-9]/g, '')
-              );
+              const isAlreadyLinked = projects.some((p) => isProjectMatchedWithVercel(p, dep));
 
               return (
                 <div
