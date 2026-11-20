@@ -82,7 +82,7 @@ const Admin = () => {
             institution: parsed.institution || parsed.issuer || 'Verified Issuer',
             category: parsed.category || 'Web Development',
             link: parsed.link || parsed.url || 'https://www.linkedin.com/in/sathasivamb/details/certifications/',
-            img: parsed.img || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
+            img: parsed.img || '',
             grade: parsed.grade || 'Verified'
           });
           setActiveTab('certificates');

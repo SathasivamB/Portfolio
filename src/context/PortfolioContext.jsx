@@ -845,15 +845,27 @@ export const PortfolioProvider = ({ children }) => {
       if (existingIndex >= 0) {
         // Update existing certificate in-place rather than creating duplicates
         const updated = [...prev];
+        const existing = updated[existingIndex];
+        const isExistingValid = existing.img && !existing.img.includes('unsplash');
+        const isNewFallback = !newCert.img || newCert.img.includes('unsplash');
+        const finalImg = (isNewFallback && isExistingValid) ? existing.img : (newCert.img || existing.img);
+
         finalCert = {
-          ...updated[existingIndex],
+          ...existing,
           ...newCert,
-          id: updated[existingIndex].id,
-          slug: updated[existingIndex].slug || slug
+          img: finalImg,
+          id: existing.id,
+          slug: existing.slug || slug
         };
         updated[existingIndex] = finalCert;
         return updated;
       }
+
+      const oracleOfficial = certificatesList.find(c => c.id === 'certificate_oracle_ai');
+      const isOracle = (newCert.title || '').toLowerCase().includes('oracle');
+      const defaultImg = (isOracle && oracleOfficial)
+        ? oracleOfficial.img
+        : 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80';
 
       finalCert = {
         id: newCert.id || 'cert_' + Date.now(),
@@ -863,7 +875,7 @@ export const PortfolioProvider = ({ children }) => {
         completed: newCert.completed || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
         grade: newCert.grade || 'Verified',
         category: newCert.category || 'Web Development',
-        img: newCert.img || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
+        img: (newCert.img && !newCert.img.includes('unsplash')) ? newCert.img : defaultImg,
         desc: newCert.desc || `Official certification verified on LinkedIn. Awarded by ${newCert.institution || 'issuing organization'}.`,
         skills: Array.isArray(newCert.skills) ? newCert.skills : (newCert.skills || '').split(',').map(s => s.trim()).filter(Boolean),
         link: newCert.link || 'https://www.linkedin.com/in/sathasivamb/details/certifications/',
@@ -942,7 +954,14 @@ export const PortfolioProvider = ({ children }) => {
   const cleanCertificateDuplicates = useCallback(() => {
     let removedCount = 0;
     setCertificates(prev => {
-      const cleaned = deduplicateCertificates(prev);
+      const oracleOfficial = certificatesList.find(c => c.id === 'certificate_oracle_ai');
+      const healed = prev.map(c => {
+        if (c.title?.toLowerCase().includes('oracle') && (c.img?.includes('unsplash') || !c.img)) {
+          return { ...c, img: oracleOfficial ? oracleOfficial.img : c.img };
+        }
+        return c;
+      });
+      const cleaned = deduplicateCertificates(healed);
       removedCount = prev.length - cleaned.length;
       try {
         localStorage.setItem('satha_certificates', JSON.stringify(cleaned));
