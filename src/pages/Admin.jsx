@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { usePortfolio } from '../context/PortfolioContext';
@@ -26,6 +26,7 @@ const Admin = () => {
     addCertificate,
     updateCertificate,
     deleteCertificate,
+    cleanCertificateDuplicates,
     resetCertificatesToDefault,
     resumeUrl,
     updateResumeUrl,
@@ -52,12 +53,27 @@ const Admin = () => {
   const [showAddCertDrawer, setShowAddCertDrawer] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
 
+  const hasProcessedImport = useRef(false);
+
   // Listen for bookmarklet or external import query params
   useEffect(() => {
+    if (hasProcessedImport.current) return;
+
     try {
       const params = new URLSearchParams(window.location.search);
       const importParam = params.get('importCert');
       if (importParam) {
+        hasProcessedImport.current = true;
+
+        // Clean query param from the browser address bar immediately to prevent re-triggering loops
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('importCert');
+          window.history.replaceState({}, document.title, cleanUrl.pathname + (cleanUrl.search ? cleanUrl.search : ''));
+        } catch (urlErr) {
+          console.warn('Could not update history state:', urlErr);
+        }
+
         const parsed = JSON.parse(decodeURIComponent(importParam));
         if (parsed.title) {
           addCertificate({
@@ -69,7 +85,7 @@ const Admin = () => {
             grade: parsed.grade || 'Verified'
           });
           setActiveTab('certificates');
-          toast.success(`Successfully grabbed and published "${parsed.title}" from LinkedIn!`);
+          toast.success(`Successfully saved "${parsed.title}" from LinkedIn!`);
         }
       }
     } catch (err) {
@@ -158,6 +174,7 @@ const Admin = () => {
             addCertificate={addCertificate}
             updateCertificate={updateCertificate}
             deleteCertificate={deleteCertificate}
+            cleanCertificateDuplicates={cleanCertificateDuplicates}
             resetCertificatesToDefault={resetCertificatesToDefault}
             showAddDrawer={showAddCertDrawer}
             setShowAddDrawer={setShowAddCertDrawer}

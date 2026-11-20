@@ -93,6 +93,25 @@ const mapDbMessageToApp = (dbM) => ({
   timestamp: dbM.created_at || new Date().toISOString()
 });
 
+export const deduplicateCertificates = (list) => {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  const result = [];
+  for (const cert of list) {
+    if (!cert) continue;
+    const normKey = (cert.title || cert.slug || cert.id || '')
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, ' ');
+    if (!normKey) continue;
+    if (!seen.has(normKey)) {
+      seen.add(normKey);
+      result.push(cert);
+    }
+  }
+  return result;
+};
+
 const INITIAL_PROJECTS = [
   {
     id: 'online_cliipboard',
@@ -280,10 +299,14 @@ export const PortfolioProvider = ({ children }) => {
           return c;
         });
         const hasOracle = updated.some(c => c.title?.toLowerCase().includes('oracle'));
-        if (!hasOracle && oracleOfficial) {
-          return [oracleOfficial, ...updated];
+        const merged = (!hasOracle && oracleOfficial) ? [oracleOfficial, ...updated] : updated;
+        const cleaned = deduplicateCertificates(merged);
+        try {
+          localStorage.setItem('satha_certificates', JSON.stringify(cleaned));
+        } catch (e) {
+          console.warn('Storage sync error:', e);
         }
-        return updated;
+        return cleaned;
       }
       return certificatesList;
     } catch {
@@ -807,38 +830,62 @@ export const PortfolioProvider = ({ children }) => {
   };
 
   // Certificate Actions
-  const addCertificate = (newCert) => {
+  const addCertificate = useCallback((newCert) => {
     const slug = (newCert.title || 'cert').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/(^_|_$)/g, '');
-    const certWithId = {
-      id: newCert.id || 'cert_' + Date.now(),
-      slug: newCert.slug || slug,
-      title: newCert.title || 'New Certificate',
-      institution: newCert.institution || 'Verified Issuer',
-      completed: newCert.completed || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-      grade: newCert.grade || 'Verified',
-      category: newCert.category || 'Web Development',
-      img: newCert.img || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
-      desc: newCert.desc || `Official certification verified on LinkedIn. Awarded by ${newCert.institution || 'issuing organization'}.`,
-      skills: Array.isArray(newCert.skills) ? newCert.skills : (newCert.skills || '').split(',').map(s => s.trim()).filter(Boolean),
-      link: newCert.link || 'https://www.linkedin.com/in/sathasivamb/details/certifications/',
-      linkedinUrl: newCert.linkedinUrl || 'https://www.linkedin.com/in/sathasivamb/details/certifications/',
-      addedVia: newCert.addedVia || 'manual'
-    };
-    setCertificates(prev => [certWithId, ...prev]);
+    const titleNorm = (newCert.title || '').toLowerCase().trim();
 
-    if (isSupabaseConfigured()) {
+    let finalCert = null;
+    setCertificates(prev => {
+      const existingIndex = prev.findIndex(c =>
+        (c.title && c.title.toLowerCase().trim() === titleNorm) ||
+        (newCert.id && c.id === newCert.id) ||
+        (newCert.slug && c.slug === newCert.slug)
+      );
+
+      if (existingIndex >= 0) {
+        // Update existing certificate in-place rather than creating duplicates
+        const updated = [...prev];
+        finalCert = {
+          ...updated[existingIndex],
+          ...newCert,
+          id: updated[existingIndex].id,
+          slug: updated[existingIndex].slug || slug
+        };
+        updated[existingIndex] = finalCert;
+        return updated;
+      }
+
+      finalCert = {
+        id: newCert.id || 'cert_' + Date.now(),
+        slug: newCert.slug || slug,
+        title: newCert.title || 'New Certificate',
+        institution: newCert.institution || 'Verified Issuer',
+        completed: newCert.completed || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+        grade: newCert.grade || 'Verified',
+        category: newCert.category || 'Web Development',
+        img: newCert.img || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
+        desc: newCert.desc || `Official certification verified on LinkedIn. Awarded by ${newCert.institution || 'issuing organization'}.`,
+        skills: Array.isArray(newCert.skills) ? newCert.skills : (newCert.skills || '').split(',').map(s => s.trim()).filter(Boolean),
+        link: newCert.link || 'https://www.linkedin.com/in/sathasivamb/details/certifications/',
+        linkedinUrl: newCert.linkedinUrl || 'https://www.linkedin.com/in/sathasivamb/details/certifications/',
+        addedVia: newCert.addedVia || 'manual'
+      };
+      return [finalCert, ...prev];
+    });
+
+    if (finalCert && isSupabaseConfigured()) {
       const client = getSupabaseClient();
       if (client) {
-        client.from('certificates').upsert([mapAppCertToDb(certWithId)], { onConflict: 'id' }).then(({ error }) => {
+        client.from('certificates').upsert([mapAppCertToDb(finalCert)], { onConflict: 'id' }).then(({ error }) => {
           if (error) console.warn('Supabase addCertificate error:', error.message);
         });
       }
     }
 
-    return certWithId;
-  };
+    return finalCert;
+  }, []);
 
-  const deleteCertificate = (id) => {
+  const deleteCertificate = useCallback((id) => {
     setCertificates(prev => prev.filter(c => c.id !== id && c.slug !== id));
     if (isSupabaseConfigured()) {
       const client = getSupabaseClient();
@@ -848,44 +895,59 @@ export const PortfolioProvider = ({ children }) => {
         });
       }
     }
-  };
+  }, []);
 
-  const updateCertificate = (id, updatedData) => {
+  const updateCertificate = useCallback((id, updatedData) => {
+    let updatedObj = null;
     setCertificates(prev =>
       prev.map(c => {
         if (c.id === id || c.slug === id) {
-          const updatedObj = {
+          updatedObj = {
             ...c,
             ...updatedData,
             skills: updatedData.skills !== undefined
               ? (Array.isArray(updatedData.skills) ? updatedData.skills : (updatedData.skills || '').split(',').map(s => s.trim()).filter(Boolean))
               : c.skills
           };
-
-          if (isSupabaseConfigured()) {
-            const client = getSupabaseClient();
-            if (client) {
-              client.from('certificates').upsert([mapAppCertToDb(updatedObj)], { onConflict: 'id' }).then(({ error }) => {
-                if (error) console.warn('Supabase updateCertificate error:', error.message);
-              });
-            }
-          }
-
           return updatedObj;
         }
         return c;
       })
     );
-  };
 
-  const resetCertificatesToDefault = () => {
+    if (updatedObj && isSupabaseConfigured()) {
+      const client = getSupabaseClient();
+      if (client) {
+        client.from('certificates').upsert([mapAppCertToDb(updatedObj)], { onConflict: 'id' }).then(({ error }) => {
+          if (error) console.warn('Supabase updateCertificate error:', error.message);
+        });
+      }
+    }
+  }, []);
+
+  const cleanCertificateDuplicates = useCallback(() => {
+    let removedCount = 0;
+    setCertificates(prev => {
+      const cleaned = deduplicateCertificates(prev);
+      removedCount = prev.length - cleaned.length;
+      try {
+        localStorage.setItem('satha_certificates', JSON.stringify(cleaned));
+      } catch (e) {
+        console.error(e);
+      }
+      return cleaned;
+    });
+    return removedCount;
+  }, []);
+
+  const resetCertificatesToDefault = useCallback(() => {
     setCertificates(certificatesList);
     try {
-      localStorage.removeItem('satha_certificates');
+      localStorage.setItem('satha_certificates', JSON.stringify(certificatesList));
     } catch (e) {
       console.error(e);
     }
-  };
+  }, []);
 
   return (
     <PortfolioContext.Provider
@@ -907,6 +969,7 @@ export const PortfolioProvider = ({ children }) => {
         addCertificate,
         updateCertificate,
         deleteCertificate,
+        cleanCertificateDuplicates,
         resetCertificatesToDefault,
         resumeUrl,
         updateResumeUrl,

@@ -9,6 +9,7 @@ const CertificatesManager = ({
   addCertificate,
   updateCertificate,
   deleteCertificate,
+  cleanCertificateDuplicates,
   resetCertificatesToDefault,
   showAddDrawer,
   setShowAddDrawer
@@ -209,16 +210,32 @@ const CertificatesManager = ({
 
           <button
             onClick={() => {
-              if (window.confirm('Reset all certificates back to verified factory defaults?')) {
+              const removed = cleanCertificateDuplicates ? cleanCertificateDuplicates() : 0;
+              if (removed > 0) {
+                toast.success(`Removed ${removed} duplicate certificates! Clean total: ${certificates.length - removed}`);
+              } else {
+                toast.info('No duplicates found. Your collection is completely clean!');
+              }
+            }}
+            className="contact-reset-btn"
+            style={{ height: '40px', fontSize: '13px', padding: '0 14px', background: '#ecfdf5', borderColor: '#a7f3d0', color: '#065f46' }}
+            title="Deduplicate certificates"
+          >
+            🧹 Clean Duplicates
+          </button>
+
+          <button
+            onClick={() => {
+              if (window.confirm('Reset all certificates back to verified factory defaults (10 certificates)?')) {
                 resetCertificatesToDefault();
-                toast.info('Certificates reset to default verified collection.');
+                toast.info('Certificates reset to default verified collection (10 certificates).');
               }
             }}
             className="contact-reset-btn"
             style={{ height: '40px', fontSize: '13px', padding: '0 14px' }}
             title="Reset to verified factory defaults"
           >
-            Reset Defaults
+            Reset Defaults (10)
           </button>
         </div>
       </div>
