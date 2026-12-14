@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="sb-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8b5cf6" />
+      <stop offset="50%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#4338ca" />
+    </linearGradient>
+    <linearGradient id="sb-mark" x1="20" y1="14" x2="44" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#e0e7ff" />
+    </linearGradient>
+  </defs>
+
+  <!-- Brand Squircle Tile -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#sb-bg)" />
+  <rect x="3" y="3" width="58" height="58" rx="15" stroke="rgba(255,255,255,0.24)" stroke-width="1.5" />
+
+  <!-- Crisp Geometric "S" Monogram -->
+  <path
+    d="M41 21.5C41 16.8 36.8 15 31.8 15C26 15 22.2 17.8 22.2 22.4C22.2 27.2 26.8 29.2 32.2 31.2C37.8 33.2 42.2 35.4 42.2 40.6C42.2 45.6 37.6 49 31.8 49C26.2 49 21.8 46.2 21.5 41.8"
+    stroke="url(#sb-mark)"
+    stroke-width="6.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Live Developer Status Dot -->
+  <circle cx="48.5" cy="15.5" r="3.2" fill="#34d399" />
+</svg>
