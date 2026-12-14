@@ -100,6 +100,40 @@ export const testSupabaseConnection = async (customUrl, customKey) => {
   }
 };
 
+export const uploadMediaToSupabase = async (file, folder = 'uploads') => {
+  if (!file) return { success: false, error: 'No file selected.' };
+
+  if (!isSupabaseConfigured()) {
+    return { success: false, fallbackLocal: true, error: 'Supabase not configured.' };
+  }
+
+  const client = getSupabaseClient();
+  if (!client) {
+    return { success: false, fallbackLocal: true, error: 'Supabase client unavailable.' };
+  }
+
+  try {
+    const cleanName = (file.name || 'image').replace(/[^a-zA-Z0-9._-]/g, '_');
+    const path = `${folder}/${Date.now()}_${cleanName}`;
+    const { error: uploadError } = await client.storage
+      .from('portfolio-media')
+      .upload(path, file, { cacheControl: '3600', upsert: true });
+
+    if (uploadError) {
+      return { success: false, fallbackLocal: true, error: uploadError.message };
+    }
+
+    const { data } = client.storage.from('portfolio-media').getPublicUrl(path);
+    if (!data?.publicUrl) {
+      return { success: false, fallbackLocal: true, error: 'Could not generate public URL.' };
+    }
+
+    return { success: true, url: data.publicUrl };
+  } catch (err) {
+    return { success: false, fallbackLocal: true, error: err.message || 'Upload failed.' };
+  }
+};
+
 export const SUPABASE_SCHEMA_SQL = `-- ==========================================
 -- SATHASIVAM B PORTFOLIO - SUPABASE SCHEMA
 -- Run this script in your Supabase SQL Editor
@@ -170,7 +204,7 @@ ALTER TABLE public.portfolio_settings ENABLE ROW LEVEL SECURITY;
 -- Public Read Policies (Recruiters & visitors can read published content)
 DROP POLICY IF EXISTS "Public can view published projects" ON public.projects;
 CREATE POLICY "Public can view published projects" ON public.projects
-  FOR SELECT USING (true);
+  FOR SELECT USING (is_published = true OR auth.role() = 'authenticated');
 
 DROP POLICY IF EXISTS "Public can view certificates" ON public.certificates;
 CREATE POLICY "Public can view certificates" ON public.certificates
@@ -185,20 +219,42 @@ DROP POLICY IF EXISTS "Anyone can submit a contact message" ON public.messages;
 CREATE POLICY "Anyone can submit a contact message" ON public.messages
   FOR INSERT WITH CHECK (true);
 
--- Full Access for Anon key (Portfolio CMS Admin Management)
+-- Authenticated Admin Policies (Requires Supabase Auth login)
 DROP POLICY IF EXISTS "Allow anon full access to projects" ON public.projects;
-CREATE POLICY "Allow anon full access to projects" ON public.projects
-  FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin full access to projects" ON public.projects;
+CREATE POLICY "Admin full access to projects" ON public.projects
+  FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
 
 DROP POLICY IF EXISTS "Allow anon full access to certificates" ON public.certificates;
-CREATE POLICY "Allow anon full access to certificates" ON public.certificates
-  FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin full access to certificates" ON public.certificates;
+CREATE POLICY "Admin full access to certificates" ON public.certificates
+  FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
 
 DROP POLICY IF EXISTS "Allow anon full access to messages" ON public.messages;
-CREATE POLICY "Allow anon full access to messages" ON public.messages
-  FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin full access to messages" ON public.messages;
+CREATE POLICY "Admin full access to messages" ON public.messages
+  FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
 
 DROP POLICY IF EXISTS "Allow anon full access to portfolio settings" ON public.portfolio_settings;
-CREATE POLICY "Allow anon full access to portfolio settings" ON public.portfolio_settings
-  FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin full access to portfolio settings" ON public.portfolio_settings;
+CREATE POLICY "Admin full access to portfolio settings" ON public.portfolio_settings
+  FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+
+-- 5. Storage Bucket for Project Thumbnails & Certificates
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('portfolio-media', 'portfolio-media', true)
+ON CONFLICT (id) DO NOTHING;
+
+DROP POLICY IF EXISTS "Public can view portfolio media" ON storage.objects;
+CREATE POLICY "Public can view portfolio media" ON storage.objects
+  FOR SELECT USING (bucket_id = 'portfolio-media');
+
+DROP POLICY IF EXISTS "Allow upload to portfolio media" ON storage.objects;
+DROP POLICY IF EXISTS "Admin upload to portfolio media" ON storage.objects;
+CREATE POLICY "Admin upload to portfolio media" ON storage.objects
+  FOR INSERT WITH CHECK (bucket_id = 'portfolio-media' AND auth.role() = 'authenticated');
+
+DROP POLICY IF EXISTS "Admin delete portfolio media" ON storage.objects;
+CREATE POLICY "Admin delete portfolio media" ON storage.objects
+  FOR DELETE USING (bucket_id = 'portfolio-media' AND auth.role() = 'authenticated');
 `;

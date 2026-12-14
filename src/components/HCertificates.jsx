@@ -1,15 +1,26 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { usePortfolio } from "../context/PortfolioContext";
+import { CERTIFICATE_CATEGORIES } from "../data/certificatesData";
+import CertificateViewerModal, { getSafeCertAnchorProps, isPdfCertificateUrl } from "./CertificateViewerModal";
 import drive from "../assets/drive.png";
 import rightArrow from "../assets/arrow-right.png";
 
-const categories = ["All", "Web Development", "Database", "Events & Research"];
+const BASE_CATEGORIES = ["All", ...CERTIFICATE_CATEGORIES];
 const LINKEDIN_CERTS_URL = "https://www.linkedin.com/in/sathasivamb/details/certifications/";
+const FALLBACK_CERT_IMG = "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80";
 
 const HCertificates = () => {
   const { certificates } = usePortfolio();
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [viewingCertificate, setViewingCertificate] = useState(null);
+
+  const categories = useMemo(() => {
+    const extra = (certificates || [])
+      .map((c) => c.category)
+      .filter((c) => c && !BASE_CATEGORIES.includes(c));
+    return [...BASE_CATEGORIES, ...Array.from(new Set(extra))];
+  }, [certificates]);
 
   const filtered = selectedCategory === "All"
     ? certificates
@@ -25,22 +36,12 @@ const HCertificates = () => {
 
         {/* Category Filters & LinkedIn Profile Link */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "15px", margin: "15px 0 25px 0" }}>
-          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+          <div className="filter-pills">
             {categories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                style={{
-                  padding: "8px 18px",
-                  borderRadius: "20px",
-                  border: "1px solid " + (selectedCategory === cat ? "#7c3aed" : "#ddd"),
-                  background: selectedCategory === cat ? "#7c3aed" : "#fff",
-                  color: selectedCategory === cat ? "#fff" : "#333",
-                  cursor: "pointer",
-                  fontWeight: "500",
-                  fontSize: "14px",
-                  transition: "all 0.2s ease"
-                }}
+                className={`filter-pill ${selectedCategory === cat ? "active" : ""}`}
               >
                 {cat}
               </button>
@@ -66,68 +67,89 @@ const HCertificates = () => {
         </div>
 
         <div className="certificates" style={{ marginBottom: "50px" }}>
-          {filtered.map((cert) => (
-            <div className="certificate-box" key={cert.id}>
-              <Link to={`/certificates/${cert.id}`}>
-                <img
-                  src={cert.img || "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80"}
-                  alt={cert.title}
-                  className="certificate-img"
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  crossOrigin="anonymous"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80";
+          {filtered.map((cert) => {
+            const isPdfOnly = isPdfCertificateUrl(cert.link) && (!cert.img || cert.img.includes("unsplash"));
+            return (
+              <div className="certificate-box" key={cert.id}>
+                <div
+                  className="certificate-clickable-media"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setViewingCertificate(cert)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setViewingCertificate(cert);
+                    }
                   }}
-                />
-              </Link>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px' }}>
-                <span
+                  title="Click to view certificate full screen"
+                >
+                  <img
+                    src={cert.img || FALLBACK_CERT_IMG}
+                    alt={cert.title}
+                    className="certificate-img"
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    crossOrigin="anonymous"
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = FALLBACK_CERT_IMG;
+                    }}
+                  />
+                  <span className="certificate-zoom-pill">
+                    {isPdfOnly ? "📄 View PDF" : "🔍 View Full Screen"}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px' }}>
+                  <span className="project-card-chip">
+                    {cert.category}
+                  </span>
+                  <span style={{ fontSize: '11px', color: '#0a66c2', fontWeight: '600' }}>
+                    LinkedIn Verified ✓
+                  </span>
+                </div>
+
+                <h2 className="project-card-title" style={{ margin: "10px 0 8px 0", fontSize: "18px" }}>
+                  <button
+                    type="button"
+                    onClick={() => setViewingCertificate(cert)}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      padding: 0,
+                      textAlign: "left",
+                      font: "inherit",
+                      color: "inherit",
+                      cursor: "pointer"
+                    }}
+                  >
+                    {cert.title}
+                  </button>
+                </h2>
+                <p style={{ fontSize: "14px", color: "var(--text-muted)", marginBottom: "8px" }}>
+                  {cert.institution}
+                </p>
+                <p className="p" style={{ fontSize: "14px", lineHeight: "20px", marginBottom: "12px" }}>
+                  {cert.completed && <>Completed: {cert.completed}<br /></>}
+                  {cert.grade && <>Grade: {cert.grade}</>}
+                </p>
+
+                <div
+                  className="project-buttons drive-link"
                   style={{
-                    fontSize: "12px",
-                    fontWeight: "600",
-                    color: "#6d28d9",
-                    background: "#f3e8ff",
-                    padding: "3px 10px",
-                    borderRadius: "12px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "flex-start",
+                    gap: "10px",
+                    marginTop: "auto",
+                    paddingTop: "14px",
+                    flexWrap: "wrap",
+                    width: "100%"
                   }}
                 >
-                  {cert.category}
-                </span>
-                <span style={{ fontSize: '11px', color: '#0a66c2', fontWeight: '600' }}>
-                  LinkedIn Verified ✓
-                </span>
-              </div>
-
-              <h2 style={{ margin: "10px 0 8px 0", fontSize: "18px" }}>
-                <Link to={`/certificates/${cert.id}`} style={{ color: "inherit" }}>
-                  {cert.title}
-                </Link>
-              </h2>
-              <p style={{ fontSize: "14px", color: "#666", marginBottom: "8px" }}>
-                {cert.institution}
-              </p>
-              <p className="p" style={{ fontSize: "14px", lineHeight: "20px", marginBottom: "12px" }}>
-                {cert.completed && <>Completed: {cert.completed}<br /></>}
-                {cert.grade && <>Grade: {cert.grade}</>}
-              </p>
-
-              <div
-                className="project-buttons drive-link"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "flex-start",
-                  gap: "12px",
-                  marginTop: "auto",
-                  paddingTop: "14px",
-                  flexWrap: "nowrap",
-                  width: "100%"
-                }}
-              >
-                <Link to={`/certificates/${cert.id}`} style={{ textDecoration: "none" }}>
                   <button
+                    type="button"
+                    onClick={() => setViewingCertificate(cert)}
                     className="link"
                     style={{
                       fontWeight: "600",
@@ -137,29 +159,10 @@ const HCertificates = () => {
                       whiteSpace: "nowrap"
                     }}
                   >
-                    Details &rarr;
+                    👁️ View
                   </button>
-                </Link>
 
-                <a href={cert.linkedinUrl || LINKEDIN_CERTS_URL} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}>
-                  <button
-                    className="link"
-                    style={{
-                      fontWeight: "600",
-                      fontSize: "12px",
-                      color: "#0a66c2",
-                      borderColor: "#bfdbfe",
-                      padding: "0 10px",
-                      height: "34px",
-                      whiteSpace: "nowrap"
-                    }}
-                  >
-                    LinkedIn ↗
-                  </button>
-                </a>
-
-                {cert.link && (
-                  <a href={cert.link} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}>
+                  <Link to={`/certificates/${cert.id}`} style={{ textDecoration: "none" }}>
                     <button
                       className="link"
                       style={{
@@ -167,20 +170,60 @@ const HCertificates = () => {
                         fontSize: "12px",
                         padding: "0 10px",
                         height: "34px",
-                        whiteSpace: "nowrap",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "5px"
+                        whiteSpace: "nowrap"
                       }}
                     >
-                      <img src={drive} alt="" style={{ width: "13px" }} /> Drive
+                      Details &rarr;
+                    </button>
+                  </Link>
+
+                  <a href={cert.linkedinUrl || LINKEDIN_CERTS_URL} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}>
+                    <button
+                      className="link"
+                      style={{
+                        fontWeight: "600",
+                        fontSize: "12px",
+                        color: "#0a66c2",
+                        borderColor: "#bfdbfe",
+                        padding: "0 10px",
+                        height: "34px",
+                        whiteSpace: "nowrap"
+                      }}
+                    >
+                      LinkedIn ↗
                     </button>
                   </a>
-                )}
+
+                  {cert.link && (
+                    <a {...getSafeCertAnchorProps(cert.link, cert.title)} style={{ textDecoration: "none" }}>
+                      <button
+                        className="link"
+                        style={{
+                          fontWeight: "600",
+                          fontSize: "12px",
+                          padding: "0 10px",
+                          height: "34px",
+                          whiteSpace: "nowrap",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "5px"
+                        }}
+                      >
+                        <img src={drive} alt="" style={{ width: "13px" }} /> {isPdfCertificateUrl(cert.link) ? "PDF" : "Drive"}
+                      </button>
+                    </a>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
+
+        <CertificateViewerModal
+          isOpen={Boolean(viewingCertificate)}
+          onClose={() => setViewingCertificate(null)}
+          certificate={viewingCertificate}
+        />
 
         <div className='about-next-page'>
           <Link to="/about">

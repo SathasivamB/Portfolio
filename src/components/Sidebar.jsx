@@ -2,6 +2,8 @@ import React from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { usePortfolio } from '../context/PortfolioContext'
+import { useTheme } from '../context/ThemeContext'
+import { getSafeResumeAnchorProps } from '../lib/mediaUpload'
 import share from '../assets/share.png'
 
 const navSections = [
@@ -16,8 +18,11 @@ const navSections = [
 
 const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
   const { isAdmin } = useAuth();
-  const { resumeUrl } = usePortfolio();
+  const { resumeUrl, profile } = usePortfolio();
+  const { isDark, toggleTheme } = useTheme();
   const closeMenu = () => setIsMenuOpen(false);
+  const displayName = profile?.name || 'Sathasivam B';
+  const linkedinUrl = profile?.linkedinUrl || 'https://www.linkedin.com/in/sathasivamb/';
 
   return (
     <aside className={`bar ${isMenuOpen ? 'open' : ''}`}>
@@ -31,14 +36,14 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
 
         <div className="mobile-nav-content">
           <Link to="/" onClick={closeMenu}>
-            <h1 className="mobile-portfolio">Sathasivam B</h1>
+            <h1 className="mobile-portfolio">{displayName}</h1>
           </Link>
           <div className="mobile-nav-links">
             <Link to="/" onClick={closeMenu}>
               <p>Home</p>
             </Link>
             <a 
-              href="https://www.linkedin.com/in/sathasivamb/" 
+              href={linkedinUrl} 
               target="_blank" 
               rel="noopener noreferrer" 
               onClick={closeMenu}
@@ -46,9 +51,7 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
               <p className="linkedIn">LinkedIn <img src={share} alt="" /></p>
             </a>
             <a 
-              href={resumeUrl || "https://drive.google.com/file/d/19Hj4HohPt5XfuQLU2XmZPS9IAyOu889y/view?usp=sharing"} 
-              target="_blank" 
-              rel="noopener noreferrer" 
+              {...getSafeResumeAnchorProps(resumeUrl || "https://drive.google.com/file/d/19Hj4HohPt5XfuQLU2XmZPS9IAyOu889y/view?usp=sharing")}
               onClick={closeMenu}
             >
               <p className="resume">Resume <img src={share} alt="" /></p>
@@ -74,17 +77,28 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
 
           {/* Secret Admin link only appears when already logged in as Admin */}
           {isAdmin && (
-            <div style={{ marginTop: '25px', paddingTop: '15px', borderTop: '1px solid #e5e7eb' }}>
+            <div style={{ marginTop: '25px', paddingTop: '15px', borderTop: '1px solid var(--border-color)' }}>
               <NavLink
                 to="/admin"
                 className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
                 onClick={closeMenu}
-                style={{ fontSize: '14px', color: '#7c3aed', fontWeight: '600' }}
+                style={{ fontSize: '14px', color: 'var(--accent)', fontWeight: '600' }}
               >
                 ⚙️ Admin CMS
               </NavLink>
             </div>
           )}
+
+          <div style={{ marginTop: '20px', paddingTop: '15px', borderTop: '1px solid var(--border-color)' }}>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="recruiter-pill-btn"
+              style={{ width: '100%', justifyContent: 'center' }}
+            >
+              {isDark ? '☀️ Light Mode' : '🌙 Dark Mode'}
+            </button>
+          </div>
         </div>
       </div>
     </aside>

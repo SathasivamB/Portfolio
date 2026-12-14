@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { isProjectMatchedWithVercel } from '../../context/PortfolioContext';
+import { handleImageUpload } from '../../lib/mediaUpload';
 
 const ProjectsManager = ({
   projects,
@@ -29,6 +30,8 @@ const ProjectsManager = ({
   const [newLearnings, setNewLearnings] = useState('');
   const [newLinks, setNewLinks] = useState('');
   const [newGithub, setNewGithub] = useState('');
+  const [newImage, setNewImage] = useState('');
+  const [newFeatured, setNewFeatured] = useState(false);
 
   // Edit Project Form State
   const [editingProjectId, setEditingProjectId] = useState(null);
@@ -41,6 +44,8 @@ const ProjectsManager = ({
   const [editLearnings, setEditLearnings] = useState('');
   const [editLinks, setEditLinks] = useState('');
   const [editGithub, setEditGithub] = useState('');
+  const [editImage, setEditImage] = useState('');
+  const [editFeatured, setEditFeatured] = useState(false);
 
   const handleCreateProject = (e) => {
     e.preventDefault();
@@ -59,6 +64,8 @@ const ProjectsManager = ({
       learnings: newLearnings || 'Built and integrated through the Admin CMS Dashboard.',
       links: newLinks.trim(),
       github: newGithub.trim(),
+      image: newImage.trim(),
+      featured: newFeatured,
       isPublished: true
     });
 
@@ -75,6 +82,8 @@ const ProjectsManager = ({
     setNewLearnings('');
     setNewLinks('');
     setNewGithub('');
+    setNewImage('');
+    setNewFeatured(false);
   };
 
   const handleStartEdit = (proj) => {
@@ -88,6 +97,8 @@ const ProjectsManager = ({
     setEditLearnings(Array.isArray(proj.learnings) ? proj.learnings.join('\n') : (proj.learnings || ''));
     setEditLinks(proj.links || '');
     setEditGithub(proj.github || '');
+    setEditImage(proj.image || '');
+    setEditFeatured(Boolean(proj.featured));
     setShowAddDrawer(false);
   };
 
@@ -107,7 +118,9 @@ const ProjectsManager = ({
       challenges: editChallenges,
       learnings: editLearnings,
       links: editLinks.trim(),
-      github: editGithub.trim()
+      github: editGithub.trim(),
+      image: editImage.trim(),
+      featured: editFeatured
     });
 
     toast.success(`Project "${editTitle}" updated!`);
@@ -243,64 +256,76 @@ const ProjectsManager = ({
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {(discoveredDeployments.length > 0
-              ? discoveredDeployments
-              : [
-                  { name: 'satha-portfolio', framework: 'create-react-app', url: 'https://satha-portfolio.vercel.app', status: 'READY' },
-                  { name: 'onlineclipboard', framework: 'react', url: 'https://onlinecliipboard.vercel.app', status: 'READY' },
-                  { name: 'pogpro-3d-vault', framework: 'vite', url: 'https://pogpro-3d-vault.vercel.app', status: 'READY' }
-                ]
-            ).map((dep, idx) => {
-              const isAlreadyLinked = projects.some((p) => isProjectMatchedWithVercel(p, dep));
+            {discoveredDeployments.length === 0 ? (
+              <div
+                style={{
+                  padding: '24px',
+                  borderRadius: '12px',
+                  background: '#ffffff',
+                  border: '1px dashed #bfdbfe',
+                  textAlign: 'center'
+                }}
+              >
+                <p style={{ margin: '0 0 6px 0', fontSize: '14px', fontWeight: '600', color: '#1e40af' }}>
+                  No live deployments loaded
+                </p>
+                <p style={{ margin: 0, fontSize: '12.5px', color: '#6b7280' }}>
+                  Click <strong>Refresh Deployments</strong> above or configure your Vercel Token in Settings & Integrations to sync live deployments.
+                </p>
+              </div>
+            ) : (
+              discoveredDeployments.map((dep, idx) => {
+                const isAlreadyLinked = projects.some((p) => isProjectMatchedWithVercel(p, dep));
 
-              return (
-                <div
-                  key={idx}
-                  style={{
-                    padding: '14px 18px',
-                    borderRadius: '12px',
-                    background: '#ffffff',
-                    border: '1px solid #dbeafe',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: '12px'
-                  }}
-                >
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <strong style={{ fontSize: '14.5px', color: '#111827' }}>{dep.name}</strong>
-                      <span style={{ fontSize: '10px', background: '#dcfce7', color: '#15803d', padding: '2px 8px', borderRadius: '10px', fontWeight: 'bold' }}>
-                        ● READY
-                      </span>
-                      <span style={{ fontSize: '11px', background: '#f3f4f6', color: '#4b5563', padding: '2px 7px', borderRadius: '6px' }}>
-                        {dep.framework}
-                      </span>
+                return (
+                  <div
+                    key={idx}
+                    style={{
+                      padding: '14px 18px',
+                      borderRadius: '12px',
+                      background: '#ffffff',
+                      border: '1px solid #dbeafe',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: '12px'
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <strong style={{ fontSize: '14.5px', color: '#111827' }}>{dep.name}</strong>
+                        <span style={{ fontSize: '10px', background: '#dcfce7', color: '#15803d', padding: '2px 8px', borderRadius: '10px', fontWeight: 'bold' }}>
+                          ● READY
+                        </span>
+                        <span style={{ fontSize: '11px', background: '#f3f4f6', color: '#4b5563', padding: '2px 7px', borderRadius: '6px' }}>
+                          {dep.framework}
+                        </span>
+                      </div>
+                      <a href={dep.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: '12px', color: '#2563eb', marginTop: '3px', display: 'inline-block' }}>
+                        {dep.url} ↗
+                      </a>
                     </div>
-                    <a href={dep.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: '12px', color: '#2563eb', marginTop: '3px', display: 'inline-block' }}>
-                      {dep.url} ↗
-                    </a>
-                  </div>
 
-                  <div>
-                    {isAlreadyLinked ? (
-                      <span style={{ fontSize: '12.5px', color: '#16a34a', fontWeight: '600' }}>
-                        ✓ Added to Portfolio
-                      </span>
-                    ) : (
-                      <button
-                        onClick={() => handleImportVercel(dep)}
-                        className="contact-submit-btn"
-                        style={{ height: '32px', fontSize: '12px', padding: '0 14px', minWidth: 'auto' }}
-                      >
-                        + Import to Portfolio
-                      </button>
-                    )}
+                    <div>
+                      {isAlreadyLinked ? (
+                        <span style={{ fontSize: '12.5px', color: '#16a34a', fontWeight: '600' }}>
+                          ✓ Added to Portfolio
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => handleImportVercel(dep)}
+                          className="contact-submit-btn"
+                          style={{ height: '32px', fontSize: '12px', padding: '0 14px', minWidth: 'auto' }}
+                        >
+                          + Import to Portfolio
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
         </div>
       )}
@@ -411,6 +436,48 @@ const ProjectsManager = ({
                 placeholder="https://github.com/SathasivamB/my-app"
               />
             </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '15px', marginTop: '15px', alignItems: 'end' }}>
+            <div className="form-group">
+              <label className="form-label">Preview Thumbnail (Upload or URL)</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={async (e) => {
+                  const file = e.target.files && e.target.files[0];
+                  if (!file) return;
+                  const res = await handleImageUpload(file, 'projects');
+                  if (res.success) {
+                    setNewImage(res.url);
+                    toast.success(
+                      res.storage === 'supabase'
+                        ? `Uploaded "${file.name}" to Supabase Storage!`
+                        : `Thumbnail "${file.name}" attached locally!`
+                    );
+                  } else {
+                    toast.error(res.error || 'Failed to attach thumbnail.');
+                  }
+                }}
+                style={{ fontSize: '13px', marginBottom: '6px' }}
+              />
+              <input
+                type="text"
+                className="form-input"
+                value={newImage}
+                onChange={(e) => setNewImage(e.target.value)}
+                placeholder="https://.../screenshot.png"
+              />
+            </div>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', height: '52px', fontWeight: '600', fontSize: '14.5px', cursor: 'pointer', color: '#111827' }}>
+              <input
+                type="checkbox"
+                checked={newFeatured}
+                onChange={(e) => setNewFeatured(e.target.checked)}
+                style={{ width: '18px', height: '18px', accentColor: '#7c3aed' }}
+              />
+              ★ Pin as Featured Project
+            </label>
           </div>
 
           <div style={{ marginTop: '20px', display: 'flex', gap: '12px' }}>
@@ -538,6 +605,48 @@ const ProjectsManager = ({
                 onChange={(e) => setEditGithub(e.target.value)}
               />
             </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '15px', marginTop: '15px', alignItems: 'end' }}>
+            <div className="form-group">
+              <label className="form-label">Preview Thumbnail (Upload or URL)</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={async (e) => {
+                  const file = e.target.files && e.target.files[0];
+                  if (!file) return;
+                  const res = await handleImageUpload(file, 'projects');
+                  if (res.success) {
+                    setEditImage(res.url);
+                    toast.success(
+                      res.storage === 'supabase'
+                        ? `Uploaded "${file.name}" to Supabase Storage!`
+                        : `Thumbnail "${file.name}" attached locally!`
+                    );
+                  } else {
+                    toast.error(res.error || 'Failed to attach thumbnail.');
+                  }
+                }}
+                style={{ fontSize: '13px', marginBottom: '6px' }}
+              />
+              <input
+                type="text"
+                className="form-input"
+                value={editImage}
+                onChange={(e) => setEditImage(e.target.value)}
+                placeholder="https://.../screenshot.png"
+              />
+            </div>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', height: '52px', fontWeight: '600', fontSize: '14.5px', cursor: 'pointer', color: '#111827' }}>
+              <input
+                type="checkbox"
+                checked={editFeatured}
+                onChange={(e) => setEditFeatured(e.target.checked)}
+                style={{ width: '18px', height: '18px', accentColor: '#7c3aed' }}
+              />
+              ★ Pin as Featured Project
+            </label>
           </div>
 
           <div style={{ marginTop: '20px', display: 'flex', gap: '12px' }}>

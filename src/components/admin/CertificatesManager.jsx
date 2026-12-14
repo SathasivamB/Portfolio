@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-
-const categories = ['All', 'Web Development', 'Database', 'Events & Research', 'AI & Machine Learning'];
+import { handleImageUpload } from '../../lib/mediaUpload';
+import { CERTIFICATE_CATEGORIES } from '../../data/certificatesData';
+import CertificateViewerModal from '../CertificateViewerModal';
 
 const CertificatesManager = ({
   certificates,
@@ -16,9 +17,16 @@ const CertificatesManager = ({
   setShowAddDrawer
 }) => {
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const categories = useMemo(() => {
+    const extra = (certificates || [])
+      .map((c) => c.category)
+      .filter((c) => c && !CERTIFICATE_CATEGORIES.includes(c));
+    return ['All', ...CERTIFICATE_CATEGORIES, ...Array.from(new Set(extra))];
+  }, [certificates]);
   const [certSearchTerm, setCertSearchTerm] = useState('');
   const [showLinkedInSuite, setShowLinkedInSuite] = useState(false);
   const [linkedinBatchInput, setLinkedinBatchInput] = useState('');
+  const [viewingCertificate, setViewingCertificate] = useState(null);
 
   // Bulk Selection State
   const [isSelectMode, setIsSelectMode] = useState(false);
@@ -47,8 +55,9 @@ const CertificatesManager = ({
   const [editCertSkills, setEditCertSkills] = useState('');
   const [editCertDesc, setEditCertDesc] = useState('');
 
+  const appOrigin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
   // eslint-disable-next-line no-script-url
-  const bookmarkletCode = `javascript:(function(){try{let title='',issuer='',link=window.location.href,imgUrl='';const modal=document.querySelector('div[role="dialog"],div.artdeco-modal,.media-viewer,div[data-view-name*="media-viewer"],.feed-shared-media-viewer');if(modal){const mImg=modal.querySelector('img.media-viewer-element,img[src*="licdn.com"],img[src*="media.licdn.com"],img');if(mImg&&mImg.src&&!mImg.src.startsWith('data:')){imgUrl=mImg.src;}const mTitle=modal.querySelector('h1,h2,h3,.artdeco-modal__header,[class*="title"],[class*="headline"]');if(mTitle){title=mTitle.innerText.trim();}}if(!title||!imgUrl){const items=Array.from(document.querySelectorAll('main li,div.scaffold-finite-scroll__content li,ul.pvs-list>li,li.artdeco-list__item,section ul>li')).filter(el=>{const t=el.innerText||'';return t.includes('Issued ')||t.includes('Credential ID')||t.includes('Show credential')||t.includes('Certified');});if(items.length>0){const first=items[0];if(!title){const spans=Array.from(first.querySelectorAll('span[aria-hidden="true"]')).map(s=>s.innerText.trim()).filter(Boolean);if(spans.length>=2){title=spans[0];issuer=spans[1];}else{const lines=first.innerText.split('\\n').map(l=>l.trim()).filter(Boolean);title=lines[0]||'';issuer=lines[1]||'';}}const linkEl=first.querySelector('a[href^="http"]:not([href*="linkedin.com/in/"])');if(linkEl){link=linkEl.href;}if(!imgUrl){const mediaImg=first.querySelector('div.pvs-entity__sub-components img,li.profile-treasury-media-item img,a[href*="media"] img,button img,div[class*="media"] img');const logoImg=first.querySelector('img[src*="licdn.com/dms/image"],img[src*="media.licdn.com"],img');const picked=mediaImg||logoImg;if(picked&&picked.src){imgUrl=picked.src;}}}}if(!title){const lines=(document.querySelector('main')?.innerText||'').split('\\n').map(l=>l.trim()).filter(Boolean);title=lines.find(l=>l.includes('Certified')||l.includes('Certificate'))||'Oracle AI Autonomous Database 2025 Certified Professional';issuer='Oracle';}if(!issuer)issuer='Oracle';const cat=(title.toLowerCase().includes('database')||title.toLowerCase().includes('sql')||title.toLowerCase().includes('rdbms'))?'Database':'Web Development';const certObj={title,institution:issuer,link,img:imgUrl,category:cat};const jsonStr=JSON.stringify(certObj);navigator.clipboard.writeText(jsonStr);const infoMsg='✅ Grabbed certificate:\\n"'+title+'"\\nIssued by: '+issuer+(imgUrl?'\\n🖼️ Thumbnail image captured!':'\\n(No thumbnail attached on LinkedIn)')+'\\n\\nClick OK to open Portfolio Admin and save!';if(confirm(infoMsg)){window.open('http://localhost:3000/admin?importCert='+encodeURIComponent(jsonStr),'_blank');}}catch(e){alert('Error: '+e.message);}})();`;
+  const bookmarkletCode = `javascript:(function(){try{let title='',issuer='',link=window.location.href,imgUrl='';const modal=document.querySelector('div[role="dialog"],div.artdeco-modal,.media-viewer,div[data-view-name*="media-viewer"],.feed-shared-media-viewer');if(modal){const mImg=modal.querySelector('img.media-viewer-element,img[src*="licdn.com"],img[src*="media.licdn.com"],img');if(mImg&&mImg.src&&!mImg.src.startsWith('data:')){imgUrl=mImg.src;}const mTitle=modal.querySelector('h1,h2,h3,.artdeco-modal__header,[class*="title"],[class*="headline"]');if(mTitle){title=mTitle.innerText.trim();}}if(!title||!imgUrl){const items=Array.from(document.querySelectorAll('main li,div.scaffold-finite-scroll__content li,ul.pvs-list>li,li.artdeco-list__item,section ul>li')).filter(el=>{const t=el.innerText||'';return t.includes('Issued ')||t.includes('Credential ID')||t.includes('Show credential')||t.includes('Certified');});if(items.length>0){const first=items[0];if(!title){const spans=Array.from(first.querySelectorAll('span[aria-hidden="true"]')).map(s=>s.innerText.trim()).filter(Boolean);if(spans.length>=2){title=spans[0];issuer=spans[1];}else{const lines=first.innerText.split('\\n').map(l=>l.trim()).filter(Boolean);title=lines[0]||'';issuer=lines[1]||'';}}const linkEl=first.querySelector('a[href^="http"]:not([href*="linkedin.com/in/"])');if(linkEl){link=linkEl.href;}if(!imgUrl){const mediaImg=first.querySelector('div.pvs-entity__sub-components img,li.profile-treasury-media-item img,a[href*="media"] img,button img,div[class*="media"] img');const logoImg=first.querySelector('img[src*="licdn.com/dms/image"],img[src*="media.licdn.com"],img');const picked=mediaImg||logoImg;if(picked&&picked.src){imgUrl=picked.src;}}}}if(!title){const lines=(document.querySelector('main')?.innerText||'').split('\\n').map(l=>l.trim()).filter(Boolean);title=lines.find(l=>l.includes('Certified')||l.includes('Certificate'))||'Oracle AI Autonomous Database 2025 Certified Professional';issuer='Oracle';}if(!issuer)issuer='Oracle';const cat=(title.toLowerCase().includes('database')||title.toLowerCase().includes('sql')||title.toLowerCase().includes('rdbms'))?'Database':'Web Development';const certObj={title,institution:issuer,link,img:imgUrl,category:cat};const jsonStr=JSON.stringify(certObj);navigator.clipboard.writeText(jsonStr);const infoMsg='✅ Grabbed certificate:\\n"'+title+'"\\nIssued by: '+issuer+(imgUrl?'\\n🖼️ Thumbnail image captured!':'\\n(No thumbnail attached on LinkedIn)')+'\\n\\nClick OK to open Portfolio Admin and save!';if(confirm(infoMsg)){window.open('${appOrigin}/admin?importCert='+encodeURIComponent(jsonStr),'_blank');}}catch(e){alert('Error: '+e.message);}})();`;
 
   const handleCreateCertificate = (e) => {
     e.preventDefault();
@@ -428,11 +437,9 @@ const CertificatesManager = ({
                 value={newCertCategory}
                 onChange={(e) => setNewCertCategory(e.target.value)}
               >
-                <option value="Web Development">Web Development</option>
-                <option value="Database">Database</option>
-                <option value="Events & Research">Events & Research</option>
-                <option value="AI & Machine Learning">AI & Machine Learning</option>
-                <option value="Cloud & DevOps">Cloud & DevOps</option>
+                {CERTIFICATE_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
               </select>
             </div>
             <div className="form-group">
@@ -464,15 +471,19 @@ const CertificatesManager = ({
               <input
                 type="file"
                 accept="image/*"
-                onChange={(e) => {
+                onChange={async (e) => {
                   const file = e.target.files && e.target.files[0];
-                  if (file) {
-                    const reader = new FileReader();
-                    reader.onload = (uploadEvent) => {
-                      setNewCertImg(uploadEvent.target.result);
-                      toast.success(`Photo "${file.name}" attached successfully!`);
-                    };
-                    reader.readAsDataURL(file);
+                  if (!file) return;
+                  const res = await handleImageUpload(file, 'certificates');
+                  if (res.success) {
+                    setNewCertImg(res.url);
+                    toast.success(
+                      res.storage === 'supabase'
+                        ? `Uploaded "${file.name}" to Supabase Storage!`
+                        : `Photo "${file.name}" compressed and attached locally!`
+                    );
+                  } else {
+                    toast.error(res.error || 'Failed to upload image.');
                   }
                 }}
                 style={{ fontSize: '13px', marginBottom: '8px' }}
@@ -485,13 +496,25 @@ const CertificatesManager = ({
                 placeholder="Or paste image link (e.g. LinkedIn / Cloudinary / Drive)"
               />
               {newCertImg && (
-                <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div
+                  style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
+                  onClick={() =>
+                    setViewingCertificate({
+                      title: newCertTitle || 'Uploaded Certificate Preview',
+                      institution: newCertInstitution || 'Preview',
+                      category: newCertCategory,
+                      img: newCertImg,
+                      link: newCertLink
+                    })
+                  }
+                  title="Click to view full screen"
+                >
                   <img
                     src={newCertImg}
                     alt="Certificate Preview"
                     style={{ width: '110px', height: '70px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #ddd' }}
                   />
-                  <span style={{ fontSize: '12px', color: '#16a34a', fontWeight: 'bold' }}>✓ Photo attached</span>
+                  <span style={{ fontSize: '12px', color: '#16a34a', fontWeight: 'bold' }}>✓ Photo attached (Click to view 🔍)</span>
                 </div>
               )}
             </div>
@@ -604,11 +627,12 @@ const CertificatesManager = ({
                 value={editCertCategory}
                 onChange={(e) => setEditCertCategory(e.target.value)}
               >
-                <option value="Web Development">Web Development</option>
-                <option value="Database">Database</option>
-                <option value="AI & Machine Learning">AI & Machine Learning</option>
-                <option value="Events & Research">Events & Research</option>
-                <option value="Cloud & DevOps">Cloud & DevOps</option>
+                {CERTIFICATE_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+                {editCertCategory && !CERTIFICATE_CATEGORIES.includes(editCertCategory) && (
+                  <option value={editCertCategory}>{editCertCategory}</option>
+                )}
               </select>
             </div>
             <div className="form-group">
@@ -638,15 +662,19 @@ const CertificatesManager = ({
               <input
                 type="file"
                 accept="image/*"
-                onChange={(e) => {
+                onChange={async (e) => {
                   const file = e.target.files && e.target.files[0];
-                  if (file) {
-                    const reader = new FileReader();
-                    reader.onload = (uploadEvent) => {
-                      setEditCertImg(uploadEvent.target.result);
-                      toast.success(`Photo "${file.name}" attached!`);
-                    };
-                    reader.readAsDataURL(file);
+                  if (!file) return;
+                  const res = await handleImageUpload(file, 'certificates');
+                  if (res.success) {
+                    setEditCertImg(res.url);
+                    toast.success(
+                      res.storage === 'supabase'
+                        ? `Uploaded "${file.name}" to Supabase Storage!`
+                        : `Photo "${file.name}" compressed and attached locally!`
+                    );
+                  } else {
+                    toast.error(res.error || 'Failed to upload image.');
                   }
                 }}
                 style={{ fontSize: '13px', marginBottom: '8px' }}
@@ -659,13 +687,25 @@ const CertificatesManager = ({
                 placeholder="Or paste image link"
               />
               {editCertImg && (
-                <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div
+                  style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
+                  onClick={() =>
+                    setViewingCertificate({
+                      title: editCertTitle || 'Certificate Preview',
+                      institution: editCertInstitution || 'Preview',
+                      category: editCertCategory,
+                      img: editCertImg,
+                      link: editCertLink
+                    })
+                  }
+                  title="Click to view full screen"
+                >
                   <img
                     src={editCertImg}
                     alt="Certificate Preview"
                     style={{ width: '110px', height: '70px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #ddd' }}
                   />
-                  <span style={{ fontSize: '12px', color: '#16a34a', fontWeight: 'bold' }}>✓ Photo attached</span>
+                  <span style={{ fontSize: '12px', color: '#16a34a', fontWeight: 'bold' }}>✓ Photo attached (Click to view 🔍)</span>
                 </div>
               )}
             </div>
@@ -941,7 +981,14 @@ const CertificatesManager = ({
                   alt={cert.title}
                   referrerPolicy="no-referrer"
                   crossOrigin="anonymous"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  onClick={(e) => {
+                    if (!isSelectMode) {
+                      e.stopPropagation();
+                      setViewingCertificate(cert);
+                    }
+                  }}
+                  title={isSelectMode ? undefined : 'Click to view certificate full screen'}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', cursor: isSelectMode ? 'pointer' : 'zoom-in' }}
                   onError={(e) => {
                     e.target.onerror = null;
                     e.target.src = 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80';
@@ -1087,6 +1134,12 @@ const CertificatesManager = ({
           );
         })}
       </div>
+
+      <CertificateViewerModal
+        isOpen={Boolean(viewingCertificate)}
+        onClose={() => setViewingCertificate(null)}
+        certificate={viewingCertificate}
+      />
     </div>
   );
 };

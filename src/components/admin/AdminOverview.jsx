@@ -167,10 +167,12 @@ const AdminOverview = ({
             <span style={{ fontSize: '18px' }}>⚡</span>
           </div>
           <h3 style={{ fontSize: '30px', fontWeight: '800', margin: '8px 0 2px 0', color: '#111827' }}>
-            {discoveredDeployments.length || 2}
+            {discoveredDeployments.length > 0 ? discoveredDeployments.length : projects.filter(p => p.isVercelSynced || p.vercelUrl).length}
           </h3>
           <span style={{ fontSize: '12px', color: '#16a34a', fontWeight: '600' }}>
-            ● Status: All systems READY
+            {discoveredDeployments.length > 0
+              ? `● Status: ${discoveredDeployments.length} synced from cloud`
+              : '● Status: Production ready'}
           </span>
         </div>
       </div>
@@ -190,7 +192,15 @@ const AdminOverview = ({
           </div>
 
           {messages.length === 0 ? (
-            <p style={{ fontSize: '13px', color: '#6b7280', fontStyle: 'italic' }}>No inquiries received yet.</p>
+            <div style={{ padding: '24px 16px', textAlign: 'center', color: '#6b7280' }}>
+              <span style={{ fontSize: '28px', display: 'block', marginBottom: '8px' }}>📬</span>
+              <p style={{ fontSize: '13.5px', fontWeight: '600', color: '#374151', margin: '0 0 4px 0' }}>
+                No inquiries received yet
+              </p>
+              <p style={{ fontSize: '12px', color: '#9ca3af', margin: 0 }}>
+                Direct messages submitted via the Contact page will appear here in real-time.
+              </p>
+            </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {messages.slice(0, 3).map((msg) => (
@@ -343,9 +353,9 @@ const AdminOverview = ({
               }}
             >
               <div>
-                <strong style={{ fontSize: '13.5px', color: '#3730a3' }}>Secret Shortcut Active</strong>
+                <strong style={{ fontSize: '13.5px', color: '#3730a3' }}>Keyboard Shortcuts Active</strong>
                 <p style={{ fontSize: '12px', color: '#4f46e5', margin: '2px 0 0 0' }}>
-                  Press <kbd style={{ background: '#fff', padding: '1px 5px', borderRadius: '4px', border: '1px solid #ccc' }}>Ctrl</kbd> + <kbd style={{ background: '#fff', padding: '1px 5px', borderRadius: '4px', border: '1px solid #ccc' }}>Shift</kbd> + <kbd style={{ background: '#fff', padding: '1px 5px', borderRadius: '4px', border: '1px solid #ccc' }}>A</kbd> from any page to open Admin
+                  <kbd style={{ background: '#fff', padding: '1px 5px', borderRadius: '4px', border: '1px solid #ccc' }}>Ctrl</kbd> + <kbd style={{ background: '#fff', padding: '1px 5px', borderRadius: '4px', border: '1px solid #ccc' }}>U</kbd> for Quick Upload Hub · <kbd style={{ background: '#fff', padding: '1px 5px', borderRadius: '4px', border: '1px solid #ccc' }}>Ctrl</kbd> + <kbd style={{ background: '#fff', padding: '1px 5px', borderRadius: '4px', border: '1px solid #ccc' }}>Shift</kbd> + <kbd style={{ background: '#fff', padding: '1px 5px', borderRadius: '4px', border: '1px solid #ccc' }}>A</kbd> for Admin Login
                 </p>
               </div>
             </div>

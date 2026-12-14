@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
+import { handleDocumentUpload, getSafeResumeAnchorProps } from '../../lib/mediaUpload';
 
 const SettingsManager = ({
   vercelToken,
@@ -38,13 +39,9 @@ const SettingsManager = ({
   const handleTestVercel = async () => {
     const res = await syncVercelProjects(tokenInput.trim());
     if (res.success) {
-      if (res.simulated) {
-        toast.info(`Connected in simulated mode (${res.count} deployments). Save your personal token for live projects!`);
-      } else {
-        toast.success(`Connected! Found ${res.count} live projects in your Vercel cloud account.`);
-      }
+      toast.success(`Connected! Found ${res.count} live projects in your Vercel cloud account.`);
     } else {
-      toast.error('Could not authenticate with Vercel API. Please check your token.');
+      toast.error(res.error || 'Could not authenticate with Vercel API. Please check your token.');
     }
   };
 
@@ -295,13 +292,13 @@ const SettingsManager = ({
             <div>
               <h4 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#111827' }}>Vercel Cloud Integration</h4>
               <span style={{ fontSize: '12px', color: vercelToken ? '#16a34a' : '#d97706', fontWeight: '600' }}>
-                {vercelToken ? '● Token Active & Connected' : '○ Using Local Simulated Engine'}
+                {vercelToken ? '● Token Active & Connected' : '○ Token Not Configured (Enter Token Below)'}
               </span>
             </div>
           </div>
 
           <p style={{ fontSize: '13px', color: '#4b5563', lineHeight: '1.5', margin: '0 0 16px 0' }}>
-            Enter your Vercel Personal Access Token to automatically discover, monitor, and sync projects deployed on your Vercel account.
+            Vercel deployments sync securely through <code>/api/vercel-projects</code> using your server-side <code>VERCEL_TOKEN</code> env var on Vercel, or an optional session override below.
           </p>
 
           <form onSubmit={handleSaveToken}>
@@ -348,33 +345,61 @@ const SettingsManager = ({
           </div>
         </div>
 
-        {/* Resume Drive Link Manager */}
+        {/* Resume Drive Link & PDF Upload Manager */}
         <div style={{ background: '#ffffff', padding: '24px', borderRadius: '16px', border: '1.5px solid #e5e7eb' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
             <span style={{ fontSize: '22px' }}>📄</span>
             <div>
-              <h4 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#111827' }}>Resume Link Manager</h4>
-              <span style={{ fontSize: '12px', color: '#059669', fontWeight: '600' }}>● Google Drive Connected</span>
+              <h4 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#111827' }}>Resume &amp; CV Manager</h4>
+              <span style={{ fontSize: '12px', color: '#059669', fontWeight: '600' }}>
+                {resumeUrl?.startsWith('data:') ? '● Uploaded PDF Active' : '● Resume Link Active'}
+              </span>
             </div>
           </div>
 
-          <p style={{ fontSize: '13px', color: '#4b5563', lineHeight: '1.5', margin: '0 0 16px 0' }}>
-            Update your Google Drive resume link anytime you publish an updated CV. Changes apply across your portfolio navigation and buttons.
+          <p style={{ fontSize: '13px', color: '#4b5563', lineHeight: '1.5', margin: '0 0 14px 0' }}>
+            Upload an updated PDF resume directly or update your Google Drive link. Changes apply immediately across your portfolio.
           </p>
+
+          <div className="form-group" style={{ marginBottom: '14px' }}>
+            <label className="form-label">Upload Updated Resume PDF</label>
+            <input
+              type="file"
+              accept=".pdf,application/pdf"
+              className="form-input"
+              style={{ padding: '8px' }}
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const res = await handleDocumentUpload(file, 'resumes');
+                if (res.success) {
+                  setResumeUrlInput(res.url);
+                  if (updateResumeUrl) updateResumeUrl(res.url);
+                  toast.success(
+                    res.storage === 'supabase'
+                      ? `Uploaded "${file.name}" to Supabase Storage & updated resume!`
+                      : `Saved "${file.name}" locally & updated resume!`
+                  );
+                } else {
+                  toast.error(res.error);
+                }
+              }}
+            />
+          </div>
 
           <form onSubmit={handleSaveResume}>
             <div className="form-group">
-              <label className="form-label">Google Drive Resume URL</label>
+              <label className="form-label">Or Google Drive / External Resume URL</label>
               <input
                 type="url"
                 className="form-input"
-                value={resumeUrlInput}
+                value={resumeUrlInput?.startsWith('data:') ? '' : resumeUrlInput}
                 onChange={(e) => setResumeUrlInput(e.target.value)}
                 placeholder="https://drive.google.com/file/d/.../view?usp=sharing"
               />
             </div>
 
-            <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
+            <div style={{ display: 'flex', gap: '10px', marginTop: '16px', flexWrap: 'wrap' }}>
               <button
                 type="submit"
                 className="contact-submit-btn"
@@ -383,9 +408,7 @@ const SettingsManager = ({
                 Update Link
               </button>
               <a
-                href={resumeUrlInput}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...getSafeResumeAnchorProps(resumeUrlInput || resumeUrl)}
                 style={{ textDecoration: 'none' }}
               >
                 <button
@@ -393,7 +416,7 @@ const SettingsManager = ({
                   className="contact-reset-btn"
                   style={{ height: '38px', fontSize: '13px' }}
                 >
-                  Test Drive Link ↗
+                  Open / Download ↗
                 </button>
               </a>
             </div>
@@ -405,8 +428,8 @@ const SettingsManager = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
             <span style={{ fontSize: '22px' }}>🔒</span>
             <div>
-              <h4 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#111827' }}>Admin Access & Security</h4>
-              <span style={{ fontSize: '12px', color: '#6d28d9', fontWeight: '600' }}>● Client-Side Protected</span>
+              <h4 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#111827' }}>Admin Access &amp; Security</h4>
+              <span style={{ fontSize: '12px', color: '#059669', fontWeight: '600' }}>● Supabase Auth &amp; RLS Protected</span>
             </div>
           </div>
 
@@ -417,7 +440,8 @@ const SettingsManager = ({
           <ul style={{ fontSize: '13px', color: '#374151', paddingLeft: '18px', margin: '0 0 16px 0', lineHeight: '1.8' }}>
             <li>No public "Admin" button or link appears on the website.</li>
             <li>Direct URL access requires active authentication session.</li>
-            <li>Secret shortcut: Press <kbd style={{ background: '#f3f4f6', padding: '2px 6px', borderRadius: '4px', border: '1px solid #d1d5db' }}>Ctrl + Shift + A</kbd> from any page to sign in.</li>
+            <li>Admin shortcut: Press <kbd style={{ background: '#f3f4f6', padding: '2px 6px', borderRadius: '4px', border: '1px solid #d1d5db' }}>Ctrl + Shift + A</kbd> from any page to sign in.</li>
+            <li>Quick Upload Hub: Press <kbd style={{ background: '#f3f4f6', padding: '2px 6px', borderRadius: '4px', border: '1px solid #d1d5db' }}>Ctrl + U</kbd> anywhere to upload certificates, projects, or resume.</li>
           </ul>
         </div>
       </div>

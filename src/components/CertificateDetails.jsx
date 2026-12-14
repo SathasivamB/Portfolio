@@ -1,16 +1,27 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import leftArrow from "../assets/arrow-right.png";
 import drive from "../assets/drive.png";
 import { usePortfolio } from "../context/PortfolioContext";
 import { getCertificateById } from "../data/certificatesData";
+import CertificateViewerModal, { getSafeCertAnchorProps, isPdfCertificateUrl } from "./CertificateViewerModal";
 
 const LINKEDIN_CERTS_URL = "https://www.linkedin.com/in/sathasivamb/details/certifications/";
+const FALLBACK_CERT_IMG = "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80";
 
 const CertificateDetails = () => {
   const { id } = useParams();
   const { certificates } = usePortfolio();
+  const [isViewerOpen, setIsViewerOpen] = useState(false);
   const certificate = (certificates && certificates.find((c) => c.id === id || c.slug === id)) || getCertificateById(id);
+
+  useEffect(() => {
+    if (certificate?.title) {
+      document.title = `${certificate.title} | Sathasivam B`;
+    } else {
+      document.title = "Certificate Not Found | Sathasivam B";
+    }
+  }, [certificate]);
 
   if (!certificate) {
     return (
@@ -28,6 +39,10 @@ const CertificateDetails = () => {
     );
   }
 
+  const hasPdf = isPdfCertificateUrl(certificate.link);
+  const hasRealImg = Boolean(certificate.img && !certificate.img.includes("unsplash"));
+  const showEmbeddedPdf = hasPdf && !hasRealImg;
+
   return (
     <div className="section">
       <div className="content">
@@ -39,36 +54,67 @@ const CertificateDetails = () => {
 
         <div className="certificate-content" style={{ display: "flex", gap: "40px", flexWrap: "wrap", marginTop: "20px" }}>
           <div className="certificate-left" style={{ flex: "1 1 400px", maxWidth: "600px" }}>
-            <img
-              src={certificate.img || "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80"}
-              alt={certificate.title}
-              referrerPolicy="no-referrer"
-              crossOrigin="anonymous"
-              onError={(e) => {
-                e.target.onerror = null;
-                e.target.src = "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80";
-              }}
-              style={{
-                width: "100%",
-                borderRadius: "12px",
-                boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
-                border: "1px solid #eee"
-              }}
-            />
+            {showEmbeddedPdf ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                <iframe
+                  src={certificate.link}
+                  title={certificate.title}
+                  style={{
+                    width: "100%",
+                    height: "440px",
+                    borderRadius: "12px",
+                    border: "1px solid var(--border-color)",
+                    background: "#ffffff"
+                  }}
+                />
+                <button
+                  type="button"
+                  className="recruiter-pill-btn"
+                  onClick={() => setIsViewerOpen(true)}
+                  style={{ alignSelf: "flex-start" }}
+                >
+                  ⛶ View Certificate Full Screen
+                </button>
+              </div>
+            ) : (
+              <div
+                className="certificate-clickable-media"
+                role="button"
+                tabIndex={0}
+                onClick={() => setIsViewerOpen(true)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setIsViewerOpen(true);
+                  }
+                }}
+                title="Click to view certificate full screen"
+              >
+                <img
+                  src={certificate.img || FALLBACK_CERT_IMG}
+                  alt={certificate.title}
+                  referrerPolicy="no-referrer"
+                  crossOrigin="anonymous"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = FALLBACK_CERT_IMG;
+                  }}
+                  style={{
+                    width: "100%",
+                    borderRadius: "12px",
+                    boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
+                    border: "1px solid var(--border-color)",
+                    display: "block"
+                  }}
+                />
+                <span className="certificate-zoom-pill">🔍 Click to View Full Screen</span>
+              </div>
+            )}
           </div>
 
           <div className="certificate-right" style={{ flex: "1 1 350px", display: "flex", flexDirection: "column", gap: "15px" }}>
             <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-              <span
-                style={{
-                  fontSize: "12px",
-                  fontWeight: "600",
-                  color: "#6d28d9",
-                  background: "#f3e8ff",
-                  padding: "4px 12px",
-                  borderRadius: "12px",
-                }}
-              >
+              <span className="project-card-chip" style={{ padding: "4px 12px" }}>
                 {certificate.category}
               </span>
               <span style={{ fontSize: "12px", color: "#0a66c2", fontWeight: "600" }}>
@@ -77,9 +123,9 @@ const CertificateDetails = () => {
             </div>
 
             <h1 className="h1" style={{ fontSize: "28px", lineHeight: "1.3" }}>{certificate.title}</h1>
-            <h2 className="h2" style={{ fontSize: "20px", color: "#666" }}>{certificate.institution}</h2>
+            <h2 className="h2" style={{ fontSize: "20px", color: "var(--text-muted)" }}>{certificate.institution}</h2>
 
-            <div style={{ padding: "15px", background: "#f9fafb", borderRadius: "10px", border: "1px solid #e5e7eb" }}>
+            <div className="surface-card">
               {certificate.completed && (
                 <p style={{ margin: "4px 0", fontSize: "15px" }}>
                   <strong>Completion:</strong> {certificate.completed}
@@ -110,6 +156,23 @@ const CertificateDetails = () => {
             )}
 
             <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", marginTop: "15px" }}>
+              <button
+                type="button"
+                onClick={() => setIsViewerOpen(true)}
+                className="link"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  padding: "10px 20px",
+                  borderRadius: "25px",
+                  cursor: "pointer",
+                  fontWeight: "600"
+                }}
+              >
+                ⛶ Full Screen
+              </button>
+
               <a href={certificate.linkedinUrl || LINKEDIN_CERTS_URL} target="_blank" rel="noopener noreferrer">
                 <button
                   className="link"
@@ -131,7 +194,7 @@ const CertificateDetails = () => {
               </a>
 
               {certificate.link && (
-                <a href={certificate.link} target="_blank" rel="noopener noreferrer">
+                <a {...getSafeCertAnchorProps(certificate.link, certificate.title)}>
                   <button
                     className="link"
                     style={{
@@ -140,14 +203,11 @@ const CertificateDetails = () => {
                       gap: "8px",
                       padding: "10px 20px",
                       borderRadius: "25px",
-                      background: "#f3f4f6",
-                      color: "#1f2937",
-                      border: "1.5px solid #e5e7eb",
                       cursor: "pointer",
                       fontWeight: "600"
                     }}
                   >
-                    <img src={drive} alt="" style={{ width: "16px" }} /> Drive Credential
+                    <img src={drive} alt="" style={{ width: "16px" }} /> {hasPdf ? "Credential PDF" : "Drive Credential"}
                   </button>
                 </a>
               )}
@@ -155,6 +215,13 @@ const CertificateDetails = () => {
           </div>
         </div>
       </div>
+
+      <CertificateViewerModal
+        isOpen={isViewerOpen}
+        onClose={() => setIsViewerOpen(false)}
+        certificate={certificate}
+        showDetailsLink={false}
+      />
     </div>
   );
 };

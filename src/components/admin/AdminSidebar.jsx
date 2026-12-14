@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 const AdminSidebar = ({ activeTab, setActiveTab, unreadMessagesCount, totalProjects, totalCerts, onLogout }) => {
   const navItems = [
     { id: 'overview', label: 'Dashboard Overview', icon: '📊' },
+    { id: 'content', label: 'Site Content & Bio', icon: '📝' },
     { id: 'projects', label: 'Projects & Vercel', icon: '📦', badge: totalProjects },
     { id: 'certificates', label: 'Certificates Studio', icon: '📜', badge: totalCerts },
     { id: 'messages', label: 'Inbox Inquiries', icon: '✉️', badge: unreadMessagesCount > 0 ? `${unreadMessagesCount} new` : null, badgeColor: '#dc2626' },

@@ -11,6 +11,15 @@ import certificate9 from "../assets/certificates/Embedded System EXPO 2K26_page-
 
 const LINKEDIN_CERTS_BASE = "https://www.linkedin.com/in/sathasivamb/details/certifications/";
 
+export const CERTIFICATE_CATEGORIES = [
+  "Web Development",
+  "Database",
+  "AI & Machine Learning",
+  "Cloud & DevOps",
+  "Participation & Challenges",
+  "Events & Research"
+];
+
 export const certificatesList = [
   {
     id: "certificate_oracle_ai",

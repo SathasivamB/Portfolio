@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { usePortfolio } from '../context/PortfolioContext';
 import rightArrow from '../assets/arrow-right.png';
 
 const Login = () => {
@@ -9,10 +10,16 @@ const Login = () => {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const { loginAdmin, currentUser, isAdmin, logout } = useAuth();
+  const { loginAdmin, currentUser, isAdmin, logout, syncSession } = useAuth();
+  const { isSupabaseReady, supabaseConfig, updateSupabaseCredentials } = usePortfolio();
+
+  const [showSupabaseSetup, setShowSupabaseSetup] = useState(!isSupabaseReady);
+  const [sbUrl, setSbUrl] = useState(supabaseConfig?.url || '');
+  const [sbKey, setSbKey] = useState(supabaseConfig?.anonKey || '');
+  const [setupSavedMsg, setSetupSavedMsg] = useState('');
+
   const navigate = useNavigate();
   const location = useLocation();
-
   const redirectPath = location.state?.from?.pathname || '/admin';
 
   const handleAdminSubmit = async (e) => {
@@ -27,12 +34,17 @@ const Login = () => {
       navigate(redirectPath);
     } else {
       setError(result.error);
+      if (result.needsSupabaseSetup) {
+        setShowSupabaseSetup(true);
+      }
     }
   };
 
-  const fillDemoAdmin = () => {
-    setAdminEmail('admin@satha.dev');
-    setAdminPassword('admin123');
+  const handleSaveSupabaseSetup = async (e) => {
+    e.preventDefault();
+    updateSupabaseCredentials(sbUrl.trim(), sbKey.trim());
+    await syncSession();
+    setSetupSavedMsg('Supabase credentials saved. You can now sign in with your Supabase Auth account.');
     setError('');
   };
 
@@ -45,7 +57,7 @@ const Login = () => {
         </h2>
 
         {currentUser && isAdmin ? (
-          <div style={{ padding: '24px', background: '#f9fafb', borderRadius: '16px', border: '1.5px solid #e5e7eb', marginTop: '20px' }}>
+          <div className="surface-card" style={{ padding: '24px', borderRadius: '16px', marginTop: '20px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '16px' }}>
               <img
                 src={currentUser.avatar || 'https://github.com/SathasivamB.png'}
@@ -53,14 +65,14 @@ const Login = () => {
                 referrerPolicy="no-referrer"
                 onError={(e) => {
                   e.target.onerror = null;
-                  e.target.src = 'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix&top=shortHairShortFlat';
+                  e.target.src = 'https://github.com/SathasivamB.png';
                 }}
-                style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#ede9fe', objectFit: 'cover' }}
+                style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'var(--accent-soft)', objectFit: 'cover' }}
               />
               <div>
-                <h3 style={{ fontSize: '18px', fontWeight: '600' }}>{currentUser.name}</h3>
-                <p style={{ fontSize: '14px', color: '#6b7280' }}>
-                  Authenticated as <strong style={{ color: '#7c3aed' }}>Admin</strong>
+                <h3 style={{ fontSize: '18px', fontWeight: '600', margin: 0 }}>{currentUser.name}</h3>
+                <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
+                  Authenticated via Supabase Auth ({currentUser.email})
                 </p>
               </div>
             </div>
@@ -98,9 +110,15 @@ const Login = () => {
               </div>
             )}
 
+            {setupSavedMsg && (
+              <div style={{ padding: '12px 16px', background: '#dcfce7', color: '#15803d', borderRadius: '10px', margin: '20px 0 10px 0', fontSize: '14px', fontWeight: '500' }}>
+                {setupSavedMsg}
+              </div>
+            )}
+
             <form onSubmit={handleAdminSubmit} className="contact-form" style={{ marginTop: '20px' }}>
-              <p style={{ fontSize: '14px', color: '#6b7280', margin: 0 }}>
-                Owner login to curate projects, manage Vercel auto-sync, and review contact submissions.
+              <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0 }}>
+                Sign in with your Supabase Auth admin account to manage projects, certificates, site content, and messages.
               </p>
 
               <div className="form-group">
@@ -113,7 +131,7 @@ const Login = () => {
                   className="form-input"
                   value={adminEmail}
                   onChange={(e) => setAdminEmail(e.target.value)}
-                  placeholder="admin@satha.dev"
+                  placeholder="you@example.com"
                   required
                 />
               </div>
@@ -134,19 +152,48 @@ const Login = () => {
               </div>
 
               <div className="form-actions">
-                <button type="submit" className="contact-submit-btn" disabled={isLoading}>
-                  {isLoading ? 'Verifying...' : 'Sign In as Admin'}
-                </button>
-                <button
-                  type="button"
-                  onClick={fillDemoAdmin}
-                  className="contact-reset-btn"
-                  title="Autofill recruiter evaluation credentials"
-                >
-                  Demo Admin Autofill
+                <button type="submit" className="contact-submit-btn" disabled={isLoading} style={{ width: '100%' }}>
+                  {isLoading ? 'Verifying...' : 'Sign In via Supabase Auth'}
                 </button>
               </div>
             </form>
+
+            <div style={{ marginTop: '20px' }}>
+              <button
+                type="button"
+                onClick={() => setShowSupabaseSetup((prev) => !prev)}
+                className="recruiter-pill-btn"
+              >
+                {showSupabaseSetup ? 'Hide Supabase Connection' : '⚙️ Configure Supabase Connection'}
+              </button>
+
+              {showSupabaseSetup && (
+                <form onSubmit={handleSaveSupabaseSetup} className="surface-card" style={{ marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', margin: 0, lineHeight: '1.5' }}>
+                    Connect your Supabase project here (or set <code>REACT_APP_SUPABASE_URL</code> &amp; <code>REACT_APP_SUPABASE_ANON_KEY</code> in <code>.env</code>), then create your admin account under <strong>Authentication &rarr; Users</strong> in Supabase.
+                  </p>
+                  <input
+                    type="url"
+                    className="form-input"
+                    value={sbUrl}
+                    onChange={(e) => setSbUrl(e.target.value)}
+                    placeholder="https://your-project.supabase.co"
+                    required
+                  />
+                  <input
+                    type="password"
+                    className="form-input"
+                    value={sbKey}
+                    onChange={(e) => setSbKey(e.target.value)}
+                    placeholder="Supabase Anon Public Key"
+                    required
+                  />
+                  <button type="submit" className="contact-reset-btn" style={{ height: '40px', width: 'fit-content' }}>
+                    Save Supabase Credentials
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
         )}
 

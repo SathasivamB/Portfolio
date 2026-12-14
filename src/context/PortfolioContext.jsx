@@ -180,6 +180,8 @@ const INITIAL_PROJECTS = [
     links: 'https://onlinecliipboard.web.app',
     github: 'https://github.com/SathasivamB/onlineclipboard',
     isPublished: true,
+    featured: true,
+    image: '',
     vercelStatus: 'READY',
     vercelUrl: 'https://onlinecliipboard.web.app',
     isVercelSynced: true,
@@ -195,8 +197,8 @@ const INITIAL_PROJECTS = [
     features: [
       'Responsive design that works on mobile, tablet, and desktop.',
       'Sections for About, Projects, Skills, Certificates, Education, and Contact.',
-      'Interactive Guestbook with simulated OAuth for recruiter endorsements.',
-      'Admin CMS Dashboard for managing projects and viewing contact messages.',
+      'Admin CMS Studio for project curation, live Vercel deployments, and certificate management.',
+      'Direct contact inquiry system with real-time inbox management and notifications.',
       'Smooth single-page navigation without full page reloads.'
     ],
     challenges: [
@@ -214,52 +216,142 @@ const INITIAL_PROJECTS = [
     links: 'https://satha-portfolio.web.app/',
     github: 'https://github.com/SathasivamB/Portfolio',
     isPublished: true,
+    featured: true,
+    image: '',
     vercelStatus: 'READY',
     vercelUrl: 'https://satha-portfolio.vercel.app',
     isVercelSynced: true,
     lastDeployedAt: '2026-11-17T12:00:00Z'
+  },
+  {
+    id: 'pdf_insight',
+    title: 'Pdf Insight',
+    tagline: 'AI-Powered Document Analysis & Insight Extraction',
+    desc: 'Full-stack application deployed on Vercel platform with automatic continuous delivery.',
+    desc2: 'Pdf Insight allows users to upload PDF documents, analyze contents, and extract actionable summaries and key information through an optimized, responsive interface.',
+    tech: ['React.js', 'Vite', 'JavaScript', 'Tailwind CSS', 'Vercel'],
+    features: [
+      'Fast client-side PDF document loading and responsive viewer.',
+      'Document parsing and structured insight generation.',
+      'Optimized Vite build pipeline with continuous Vercel deployment.'
+    ],
+    challenges: [
+      'Parsing large PDF files efficiently without memory spikes.',
+      'Handling responsive layout adaptations for document preview across devices.'
+    ],
+    learnings: [
+      'Mastered Vite build tooling and modern frontend bundling.',
+      'Gained practical experience with document parsing and data visualization.'
+    ],
+    links: 'https://pdf-insight-d9zhz0pz4-sathasivambs-projects.vercel.app',
+    github: 'https://github.com/SathasivamB/pdf-insight',
+    isPublished: true,
+    vercelStatus: 'READY',
+    vercelUrl: 'https://pdf-insight-d9zhz0pz4-sathasivambs-projects.vercel.app',
+    isVercelSynced: true,
+    lastDeployedAt: '2026-11-18T10:00:00Z'
+  },
+  {
+    id: 'pogpro_3d_vault',
+    title: 'Pogpro 3d Vault',
+    tagline: 'Interactive 3D Asset Showcase & Vault',
+    desc: 'Full-stack application deployed on Vercel platform with automatic continuous delivery.',
+    desc2: 'Pogpro 3d Vault is an interactive WebGL and 3D asset showcase providing real-time model inspection, responsive controls, and high-performance client-side rendering.',
+    tech: ['React.js', 'Three.js', 'Vite', 'JavaScript', 'Vercel'],
+    features: [
+      'Real-time interactive 3D model viewport and orbit controls.',
+      'Client-side asset caching and high-FPS rendering pipeline.',
+      'Automated production build and delivery on Vercel platform.'
+    ],
+    challenges: [
+      'Optimizing WebGL shader compilation and rendering frames across low-power mobile devices.',
+      'Managing Three.js scene lifecycles and garbage collection cleanly in React.'
+    ],
+    learnings: [
+      'In-depth mastery of Three.js coordinate systems, lighting, and textures.',
+      'Building performant, immersive web experiences with modern React.'
+    ],
+    links: 'https://pogpro-3d-vault-bgh0jn3lj-sathasivambs-projects.vercel.app',
+    github: 'https://github.com/SathasivamB/pogpro-3d-vault',
+    isPublished: true,
+    vercelStatus: 'READY',
+    vercelUrl: 'https://pogpro-3d-vault-bgh0jn3lj-sathasivambs-projects.vercel.app',
+    isVercelSynced: true,
+    lastDeployedAt: '2026-11-18T14:30:00Z'
   }
 ];
 
-const INITIAL_MESSAGES = [
+const INITIAL_MESSAGES = [];
+
+export const DEFAULT_PROFILE = {
+  name: 'Sathasivam B',
+  heroTagline: 'A coder by day, problem-solver by night!',
+  heroBio:
+    'I am Sathasivam B, a Frontend Developer with a background in BSc Computer Technology, passionate about building modern and user-friendly web applications. I specialize in creating responsive and visually appealing interfaces using HTML, CSS, JavaScript, ReactJS, and Tailwind CSS. With a strong interest in web development, I continuously work on improving my skills and exploring new technologies to build efficient and scalable solutions. I also have experience with tools and technologies like GitHub and MongoDB, which help me contribute effectively to real-world projects. I am eager to grow as a developer and create impactful digital experiences that enhance user engagement.',
+  aboutTitle: 'About Satha',
+  aboutSubtitle: 'More than just a title—let’s dive deeper!',
+  aboutParagraphs: [
+    'I am Sathasivam B, a dedicated Frontend Developer with a Bachelor’s degree in Computer Technology, driven by a passion for creating engaging and user-friendly web experiences. I specialize in building responsive and visually appealing interfaces using HTML, CSS, JavaScript, ReactJS, and Tailwind CSS. My approach to development focuses on writing clean, efficient code while ensuring that the end product delivers both performance and a seamless user experience.',
+    'I enjoy turning ideas into real-world applications and continuously strive to improve my skills by learning new technologies and best practices. Alongside frontend development, I have experience working with tools like GitHub for version control and MongoDB for handling data, which helps me understand the complete development process. I am highly motivated to take on new challenges, collaborate with others, and contribute to projects that create meaningful impact.'
+  ],
+  skillsSubtitle: 'Learned by coding all night and debugging all day!',
+  skillsIntro:
+    'As a Frontend Developer, I specialize in building responsive, scalable web applications using modern technologies such as React and Tailwind CSS, while expanding into full-stack and cloud deployment practices to create well-rounded, maintainable digital products.',
+  educationSubtitle: 'I learned a lot, but the real learning happens in the code editor!',
+  educationParagraphs: [
+    "Education has always been the cornerstone of my journey into the tech world. Pursuing a Bachelor's in Computer Technology (BCT) at Sri Krishna Arts and Science College, Coimbatore, has provided me a strong foundation in computer science and software development.",
+    'My academic journey has been complemented by hands-on projects and coursework, enabling me to build practical skills and a deep understanding of modern technological solutions.'
+  ],
+  email: 'sathasivamb@gmail.com',
+  githubUrl: 'https://github.com/SathasivamB',
+  linkedinUrl: 'https://www.linkedin.com/in/sathasivamb/'
+};
+
+export const DEFAULT_SKILL_GROUPS = [
   {
-    id: 'msg-1',
-    name: 'Priya Sharma',
-    email: 'priya.techlead@example.com',
-    message: 'Loved your Online Cliipboard project! We have an opening for a Frontend Developer role. Let me know if you are open to opportunities.',
-    timestamp: '2026-11-15T10:30:00Z',
-    read: false
+    id: 'skill-frontend',
+    category: 'Frontend Development',
+    skills: ['HTML5', 'CSS3', 'JavaScript (ES6+)', 'ReactJS', 'Tailwind CSS', 'Responsive Design']
   },
   {
-    id: 'msg-2',
-    name: 'Alex Johnson',
-    email: 'alex.j@devcommunity.org',
-    message: 'Great clean UI on your portfolio. Would love to collaborate on open-source React projects with you.',
-    timestamp: '2026-11-12T16:45:00Z',
-    read: true
+    id: 'skill-backend',
+    category: 'Backend & Database',
+    skills: ['Node.js', 'Express.js', 'MongoDB', 'RESTful APIs', 'Multer']
+  },
+  {
+    id: 'skill-tools',
+    category: 'Tools & Deployment',
+    skills: ['Git & GitHub', 'Vercel', 'Firebase Hosting', 'VS Code', 'Postman', 'EmailJS']
   }
 ];
 
-const INITIAL_GUESTBOOK = [
+export const DEFAULT_EDUCATION_ITEMS = [
   {
-    id: 'gb-1',
-    name: 'Vikram Sundaram',
-    role: 'Senior Engineering Manager',
-    company: 'TechCorp',
-    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Vikram',
-    message: 'Impressive attention to detail on the responsive layouts and certificate credentials. Keep up the high standard of work, Satha!',
-    timestamp: '2026-11-16T14:20:00Z',
-    badge: 'Peer Endorsement'
+    id: 'edu-bct',
+    icon: '🎓',
+    title: 'Bachelor of Computer Technology',
+    institution: 'Sri Krishna Arts and Science College',
+    location: 'Coimbatore, Tamil Nadu',
+    period: '',
+    description: ''
   },
   {
-    id: 'gb-2',
-    name: 'Sarah Chen',
-    role: 'Frontend Architect',
-    company: 'DevFlow Systems',
-    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah',
-    message: 'Clean code structure and solid component architecture. Online Cliipboard solves a real friction point.',
-    timestamp: '2026-11-14T09:15:00Z',
-    badge: 'Verified Developer'
+    id: 'edu-hsc',
+    icon: '🎓',
+    title: 'Higher Secondary Education',
+    institution: 'Bharathi Matric Hr. Sec. School',
+    location: 'Coimbatore, Tamil Nadu',
+    period: '',
+    description: ''
+  },
+  {
+    id: 'edu-sslc',
+    icon: '🎓',
+    title: 'Secondary Education',
+    institution: 'Bharathi Matric Hr. Sec. School',
+    location: 'Coimbatore, Tamil Nadu',
+    period: '',
+    description: ''
   }
 ];
 
@@ -307,19 +399,24 @@ export const PortfolioProvider = ({ children }) => {
   const [messages, setMessages] = useState(() => {
     try {
       const saved = localStorage.getItem('satha_messages');
-      return saved ? JSON.parse(saved) : INITIAL_MESSAGES;
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        // Remove mock/demo recruiter inquiries
+        const clean = Array.isArray(parsed)
+          ? parsed.filter(m =>
+              m &&
+              m.email !== 'priya.techlead@example.com' &&
+              m.email !== 'alex.j@devcommunity.org' &&
+              m.name !== 'Priya Sharma' &&
+              m.name !== 'Alex Johnson'
+            )
+          : [];
+        localStorage.setItem('satha_messages', JSON.stringify(clean));
+        return clean;
+      }
+      return INITIAL_MESSAGES;
     } catch {
       return INITIAL_MESSAGES;
-    }
-  });
-
-  // Guestbook State
-  const [guestbook, setGuestbook] = useState(() => {
-    try {
-      const saved = localStorage.getItem('satha_guestbook');
-      return saved ? JSON.parse(saved) : INITIAL_GUESTBOOK;
-    } catch {
-      return INITIAL_GUESTBOOK;
     }
   });
 
@@ -352,12 +449,10 @@ export const PortfolioProvider = ({ children }) => {
     }
   });
 
-  // Vercel Token & Sync State
+  // Vercel Token & Sync State (only ad-hoc local override; production uses server-side VERCEL_TOKEN)
   const [vercelToken, setVercelTokenState] = useState(() => {
     try {
-      const fromEnv = (typeof process !== 'undefined' && process.env?.REACT_APP_VERCEL_TOKEN) ||
-                      (typeof import.meta !== 'undefined' && import.meta.env?.VITE_VERCEL_TOKEN) || '';
-      return localStorage.getItem('satha_vercel_token') || fromEnv || '';
+      return localStorage.getItem('satha_vercel_token') || '';
     } catch {
       return '';
     }
@@ -407,6 +502,114 @@ export const PortfolioProvider = ({ children }) => {
     }
   };
 
+  // Profile & Bio State
+  const [profile, setProfileState] = useState(() => {
+    try {
+      const saved = localStorage.getItem('satha_profile');
+      return saved ? { ...DEFAULT_PROFILE, ...JSON.parse(saved) } : DEFAULT_PROFILE;
+    } catch {
+      return DEFAULT_PROFILE;
+    }
+  });
+
+  // Skills & Tools State
+  const [skillGroups, setSkillGroupsState] = useState(() => {
+    try {
+      const saved = localStorage.getItem('satha_skill_groups');
+      const parsed = saved ? JSON.parse(saved) : null;
+      return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_SKILL_GROUPS;
+    } catch {
+      return DEFAULT_SKILL_GROUPS;
+    }
+  });
+
+  // Education Timeline State
+  const [educationItems, setEducationItemsState] = useState(() => {
+    try {
+      const saved = localStorage.getItem('satha_education_items');
+      const parsed = saved ? JSON.parse(saved) : null;
+      return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_EDUCATION_ITEMS;
+    } catch {
+      return DEFAULT_EDUCATION_ITEMS;
+    }
+  });
+
+  const syncSettingToSupabase = useCallback((key, valueObj) => {
+    if (!isSupabaseConfigured()) return;
+    const client = getSupabaseClient();
+    if (!client) return;
+    client.from('portfolio_settings').upsert({
+      key,
+      value: JSON.stringify(valueObj),
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'key' }).then(({ error }) => {
+      if (error) console.warn(`Supabase ${key} sync error:`, error.message);
+    });
+  }, []);
+
+  const updateProfile = useCallback((updates) => {
+    setProfileState(prev => {
+      const next = { ...prev, ...updates };
+      try {
+        localStorage.setItem('satha_profile', JSON.stringify(next));
+      } catch (e) {
+        console.error(e);
+      }
+      syncSettingToSupabase('profile_data', next);
+      return next;
+    });
+  }, [syncSettingToSupabase]);
+
+  const resetProfile = useCallback(() => {
+    setProfileState(DEFAULT_PROFILE);
+    try {
+      localStorage.setItem('satha_profile', JSON.stringify(DEFAULT_PROFILE));
+    } catch (e) {
+      console.error(e);
+    }
+    syncSettingToSupabase('profile_data', DEFAULT_PROFILE);
+  }, [syncSettingToSupabase]);
+
+  const updateSkillGroups = useCallback((nextGroups) => {
+    setSkillGroupsState(nextGroups);
+    try {
+      localStorage.setItem('satha_skill_groups', JSON.stringify(nextGroups));
+    } catch (e) {
+      console.error(e);
+    }
+    syncSettingToSupabase('skill_groups', nextGroups);
+  }, [syncSettingToSupabase]);
+
+  const resetSkillGroups = useCallback(() => {
+    setSkillGroupsState(DEFAULT_SKILL_GROUPS);
+    try {
+      localStorage.setItem('satha_skill_groups', JSON.stringify(DEFAULT_SKILL_GROUPS));
+    } catch (e) {
+      console.error(e);
+    }
+    syncSettingToSupabase('skill_groups', DEFAULT_SKILL_GROUPS);
+  }, [syncSettingToSupabase]);
+
+  const updateEducationItems = useCallback((nextItems) => {
+    setEducationItemsState(nextItems);
+    try {
+      localStorage.setItem('satha_education_items', JSON.stringify(nextItems));
+    } catch (e) {
+      console.error(e);
+    }
+    syncSettingToSupabase('education_items', nextItems);
+  }, [syncSettingToSupabase]);
+
+  const resetEducationItems = useCallback(() => {
+    setEducationItemsState(DEFAULT_EDUCATION_ITEMS);
+    try {
+      localStorage.setItem('satha_education_items', JSON.stringify(DEFAULT_EDUCATION_ITEMS));
+    } catch (e) {
+      console.error(e);
+    }
+    syncSettingToSupabase('education_items', DEFAULT_EDUCATION_ITEMS);
+  }, [syncSettingToSupabase]);
+
   // Supabase Cloud State
   const [supabaseConfig, setSupabaseConfigState] = useState(() => getSupabaseConfig());
   const [isSupabaseReady, setIsSupabaseReady] = useState(() => isSupabaseConfigured());
@@ -440,10 +643,13 @@ export const PortfolioProvider = ({ children }) => {
         setCertificates(dbCerts.map(mapDbCertToApp));
       }
 
-      // 3. Fetch Messages
-      const { data: dbMessages, error: mErr } = await client.from('messages').select('*').order('created_at', { ascending: false });
-      if (!mErr && dbMessages && dbMessages.length > 0) {
-        setMessages(dbMessages.map(mapDbMessageToApp));
+      // 3. Fetch Messages (only when authenticated as admin)
+      const { data: sessionData } = await client.auth.getSession();
+      if (sessionData?.session) {
+        const { data: dbMessages, error: mErr } = await client.from('messages').select('*').order('created_at', { ascending: false });
+        if (!mErr && dbMessages && dbMessages.length > 0) {
+          setMessages(dbMessages.map(mapDbMessageToApp));
+        }
       }
 
       // 4. Fetch Settings
@@ -452,6 +658,36 @@ export const PortfolioProvider = ({ children }) => {
         const resumeSetting = dbSettings.find(s => s.key === 'resume_url');
         if (resumeSetting && resumeSetting.value) {
           setResumeUrlState(resumeSetting.value);
+        }
+
+        const profileSetting = dbSettings.find(s => s.key === 'profile_data');
+        if (profileSetting && profileSetting.value) {
+          try {
+            const parsedProfile = JSON.parse(profileSetting.value);
+            if (parsedProfile && typeof parsedProfile === 'object') {
+              setProfileState({ ...DEFAULT_PROFILE, ...parsedProfile });
+            }
+          } catch {}
+        }
+
+        const skillsSetting = dbSettings.find(s => s.key === 'skill_groups');
+        if (skillsSetting && skillsSetting.value) {
+          try {
+            const parsedSkills = JSON.parse(skillsSetting.value);
+            if (Array.isArray(parsedSkills) && parsedSkills.length > 0) {
+              setSkillGroupsState(parsedSkills);
+            }
+          } catch {}
+        }
+
+        const eduSetting = dbSettings.find(s => s.key === 'education_items');
+        if (eduSetting && eduSetting.value) {
+          try {
+            const parsedEdu = JSON.parse(eduSetting.value);
+            if (Array.isArray(parsedEdu) && parsedEdu.length > 0) {
+              setEducationItemsState(parsedEdu);
+            }
+          } catch {}
         }
       }
 
@@ -500,13 +736,19 @@ export const PortfolioProvider = ({ children }) => {
       }
 
       // 4. Upsert Settings
+      const settingsBatch = [
+        { key: 'profile_data', value: JSON.stringify(profile), updated_at: new Date().toISOString() },
+        { key: 'skill_groups', value: JSON.stringify(skillGroups), updated_at: new Date().toISOString() },
+        { key: 'education_items', value: JSON.stringify(educationItems), updated_at: new Date().toISOString() }
+      ];
       if (resumeUrl) {
-        await client.from('portfolio_settings').upsert({
+        settingsBatch.push({
           key: 'resume_url',
           value: resumeUrl,
           updated_at: new Date().toISOString()
-        }, { onConflict: 'key' });
+        });
       }
+      await client.from('portfolio_settings').upsert(settingsBatch, { onConflict: 'key' });
 
       setSupabaseLastSynced(new Date().toLocaleTimeString());
       return { success: true, count: projects.length + certificates.length };
@@ -533,14 +775,6 @@ export const PortfolioProvider = ({ children }) => {
       console.error(e);
     }
   }, [messages]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('satha_guestbook', JSON.stringify(guestbook));
-    } catch (e) {
-      console.error(e);
-    }
-  }, [guestbook]);
 
   useEffect(() => {
     try {
@@ -580,104 +814,88 @@ export const PortfolioProvider = ({ children }) => {
     );
   };
 
-  // Vercel Sync Engine
+  // Vercel Sync Engine (calls serverless /api/vercel-projects so VERCEL_TOKEN stays server-side)
   const syncVercelProjects = async (customToken) => {
-    const tokenToUse = customToken || vercelToken;
+    const tokenToUse = (customToken !== undefined ? customToken : vercelToken)?.trim();
 
-    if (tokenToUse) {
-      try {
-        const response = await fetch('https://api.vercel.com/v9/projects', {
-          headers: {
-            Authorization: `Bearer ${tokenToUse}`
+    try {
+      const headers = {};
+      if (tokenToUse) {
+        headers['x-vercel-token'] = tokenToUse;
+      }
+
+      if (isSupabaseConfigured()) {
+        const client = getSupabaseClient();
+        if (client) {
+          const { data: sessionData } = await client.auth.getSession();
+          const jwt = sessionData?.session?.access_token;
+          if (jwt) {
+            headers.Authorization = `Bearer ${jwt}`;
           }
-        });
-
-        if (!response.ok) {
-          throw new Error(`Vercel API returned ${response.status}: ${response.statusText}`);
         }
-
-        const data = await response.json();
-        const vProjects = data.projects || [];
-
-        // Match with local projects or discover new deployments
-        const discovered = [];
-        setProjects(prev => {
-          return prev.map(localProj => {
-            const matched = vProjects.find(vp => isProjectMatchedWithVercel(localProj, vp));
-
-            if (matched) {
-              const prodUrl = matched.targets?.production?.url
-                ? `https://${matched.targets.production.url}`
-                : `https://${matched.name}.vercel.app`;
-
-              return {
-                ...localProj,
-                isVercelSynced: true,
-                vercelUrl: prodUrl,
-                vercelStatus: 'READY',
-                lastDeployedAt: new Date(matched.updatedAt || Date.now()).toISOString()
-              };
-            }
-            return localProj;
-          });
-        });
-
-        // Track any unlinked Vercel deployments
-        vProjects.forEach(vp => {
-          discovered.push({
-            name: vp.name,
-            framework: vp.framework || 'react',
-            url: vp.targets?.production?.url ? `https://${vp.targets.production.url}` : `https://${vp.name}.vercel.app`,
-            updatedAt: vp.updatedAt,
-            status: 'READY'
-          });
-        });
-
-        setDiscoveredDeployments(discovered);
-        const now = new Date().toISOString();
-        setVercelSyncLogs(now);
-        localStorage.setItem('satha_vercel_sync_time', now);
-
-        return { success: true, count: vProjects.length, discovered };
-      } catch (err) {
-        console.warn('Real Vercel fetch failed, falling back to simulated sync:', err);
       }
+
+      const response = await fetch('/api/vercel-projects', { headers });
+      const contentType = response.headers.get('content-type') || '';
+
+      if (!contentType.includes('application/json')) {
+        throw new Error(
+          'Vercel API proxy (/api/vercel-projects) is unavailable on plain `npm start`. Run with `vercel dev` locally or deploy to Vercel.'
+        );
+      }
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || `Vercel sync returned status ${response.status}`);
+      }
+
+      const vProjects = data.projects || [];
+
+      // Match with local projects or discover new deployments
+      const discovered = [];
+      setProjects(prev => {
+        return prev.map(localProj => {
+          const matched = vProjects.find(vp => isProjectMatchedWithVercel(localProj, vp));
+
+          if (matched) {
+            const prodUrl = matched.url || `https://${matched.name}.vercel.app`;
+
+            return {
+              ...localProj,
+              isVercelSynced: true,
+              vercelUrl: prodUrl,
+              vercelStatus: 'READY',
+              lastDeployedAt: new Date(matched.updatedAt || Date.now()).toISOString()
+            };
+          }
+          return localProj;
+        });
+      });
+
+      // Track live Vercel deployments
+      vProjects.forEach(vp => {
+        discovered.push({
+          name: vp.name,
+          framework: vp.framework || 'react',
+          url: vp.url || `https://${vp.name}.vercel.app`,
+          updatedAt: vp.updatedAt,
+          status: 'READY'
+        });
+      });
+
+      setDiscoveredDeployments(discovered);
+      const now = new Date().toISOString();
+      setVercelSyncLogs(now);
+      localStorage.setItem('satha_vercel_sync_time', now);
+
+      return { success: true, count: vProjects.length, discovered };
+    } catch (err) {
+      console.warn('Vercel sync failed:', err);
+      return {
+        success: false,
+        error: err.message || 'Could not sync with Vercel API.'
+      };
     }
-
-    // Fallback Simulated Vercel Sync (Allows zero-config testing & evaluation)
-    const simulatedDeployments = [
-      {
-        name: 'satha-portfolio',
-        framework: 'create-react-app',
-        url: 'https://satha-portfolio.vercel.app',
-        status: 'READY',
-        updatedAt: Date.now()
-      },
-      {
-        name: 'onlineclipboard',
-        framework: 'react',
-        url: 'https://onlinecliipboard.vercel.app',
-        status: 'READY',
-        updatedAt: Date.now() - 86400000
-      }
-    ];
-
-    setProjects(prev =>
-      prev.map(p => ({
-        ...p,
-        isVercelSynced: true,
-        vercelStatus: 'READY',
-        vercelUrl: p.id === 'portfolio' ? 'https://satha-portfolio.vercel.app' : (p.vercelUrl || 'https://onlinecliipboard.vercel.app'),
-        lastDeployedAt: new Date().toISOString()
-      }))
-    );
-
-    setDiscoveredDeployments(simulatedDeployments);
-    const now = new Date().toISOString();
-    setVercelSyncLogs(now);
-    localStorage.setItem('satha_vercel_sync_time', now);
-
-    return { success: true, count: simulatedDeployments.length, discovered: simulatedDeployments, simulated: true };
   };
 
   // Project Actions
@@ -848,22 +1066,6 @@ export const PortfolioProvider = ({ children }) => {
     }
   };
 
-  // Guestbook Actions
-  const addGuestbookEntry = (entry) => {
-    const newEntry = {
-      id: 'gb-' + Date.now(),
-      ...entry,
-      timestamp: new Date().toISOString(),
-      avatar: entry.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(entry.name || 'visitor')}`
-    };
-    setGuestbook(prev => [newEntry, ...prev]);
-    return newEntry;
-  };
-
-  const deleteGuestbookEntry = (id) => {
-    setGuestbook(prev => prev.filter(g => g.id !== id));
-  };
-
   // Certificate Actions
   const addCertificate = useCallback((newCert) => {
     const slug = (newCert.title || 'cert').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/(^_|_$)/g, '');
@@ -1029,9 +1231,6 @@ export const PortfolioProvider = ({ children }) => {
         addMessage,
         markMessageAsRead,
         deleteMessage,
-        guestbook,
-        addGuestbookEntry,
-        deleteGuestbookEntry,
         certificates,
         setCertificates,
         addCertificate,
@@ -1042,6 +1241,15 @@ export const PortfolioProvider = ({ children }) => {
         resetCertificatesToDefault,
         resumeUrl,
         updateResumeUrl,
+        profile,
+        updateProfile,
+        resetProfile,
+        skillGroups,
+        updateSkillGroups,
+        resetSkillGroups,
+        educationItems,
+        updateEducationItems,
+        resetEducationItems,
         vercelToken,
         setVercelToken,
         syncVercelProjects,

@@ -2,10 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { usePortfolio } from '../context/PortfolioContext';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 
 import AdminSidebar from '../components/admin/AdminSidebar';
 import AdminOverview from '../components/admin/AdminOverview';
+import ContentManager from '../components/admin/ContentManager';
 import ProjectsManager from '../components/admin/ProjectsManager';
 import CertificatesManager from '../components/admin/CertificatesManager';
 import MessagesInbox from '../components/admin/MessagesInbox';
@@ -31,6 +32,15 @@ const Admin = () => {
     resetCertificatesToDefault,
     resumeUrl,
     updateResumeUrl,
+    profile,
+    updateProfile,
+    resetProfile,
+    skillGroups,
+    updateSkillGroups,
+    resetSkillGroups,
+    educationItems,
+    updateEducationItems,
+    resetEducationItems,
     vercelToken,
     setVercelToken,
     syncVercelProjects,
@@ -104,13 +114,9 @@ const Admin = () => {
     const res = await syncVercelProjects();
     setIsSyncing(false);
     if (res.success) {
-      if (res.simulated) {
-        toast.info(`Synced ${res.count} deployments (Simulated mode). Enter your Vercel token in Settings for live cloud sync!`);
-      } else {
-        toast.success(`Synced ${res.count} projects from your Vercel cloud account!`);
-      }
+      toast.success(`Synced ${res.count} projects from your Vercel cloud account!`);
     } else {
-      toast.error('Failed to sync from Vercel.');
+      toast.error(res.error || 'Failed to sync from Vercel.');
     }
   };
 
@@ -118,8 +124,6 @@ const Admin = () => {
 
   return (
     <div className="admin-container" style={{ fontFamily: 'inherit' }}>
-      <ToastContainer />
-
       {/* Modern Sidebar Navigation */}
       <AdminSidebar
         activeTab={activeTab}
@@ -151,6 +155,20 @@ const Admin = () => {
             }}
             onTriggerVercelSync={handleTriggerVercelSync}
             isSyncing={isSyncing}
+          />
+        )}
+
+        {activeTab === 'content' && (
+          <ContentManager
+            profile={profile}
+            updateProfile={updateProfile}
+            resetProfile={resetProfile}
+            skillGroups={skillGroups}
+            updateSkillGroups={updateSkillGroups}
+            resetSkillGroups={resetSkillGroups}
+            educationItems={educationItems}
+            updateEducationItems={updateEducationItems}
+            resetEducationItems={resetEducationItems}
           />
         )}
 

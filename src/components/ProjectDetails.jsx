@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { usePortfolio } from "../context/PortfolioContext";
+import ProjectPreview from "./ProjectPreview";
 import leftArrow from "../assets/arrow-right.png";
 import share from "../assets/share (1).png";
 import github from "../assets/github.png";
@@ -90,6 +91,14 @@ const ProjectDetails = () => {
   const { projects } = usePortfolio();
   const project = projects.find((p) => p.id === id) || projectData[id];
 
+  useEffect(() => {
+    if (project?.title) {
+      document.title = `${project.title} | Sathasivam B`;
+    } else {
+      document.title = "Project Not Found | Sathasivam B";
+    }
+  }, [project]);
+
   if (!project) {
     return (
       <div className="section">
@@ -144,7 +153,19 @@ const ProjectDetails = () => {
             <img src={leftArrow} alt="" className="leftarrow arrow" /> Back to projects
           </p>
         </Link>
-        <h1 className="h1">{project.title}</h1>
+        <div style={{ maxWidth: "760px" }}>
+          <ProjectPreview project={project} tall />
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+          <h1 className="h1" style={{ margin: 0 }}>{project.title}</h1>
+          {project.featured && <span className="featured-pill">★ Featured Project</span>}
+          {project.vercelStatus === "READY" && (
+            <span className="status-live-pill">
+              <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#22c55e", display: "inline-block" }} />
+              Live on Vercel
+            </span>
+          )}
+        </div>
         <p className="p">{project.desc}</p>
         {project.desc2 && <p className="p">{project.desc2}</p>}
 

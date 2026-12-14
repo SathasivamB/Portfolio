@@ -3,13 +3,28 @@ import { Link } from 'react-router-dom'
 import { usePortfolio } from '../context/PortfolioContext'
 import emailjs from '@emailjs/browser'
 import rightArrow from '../assets/arrow-right.png'
-import { ToastContainer, toast } from 'react-toastify'
-import 'react-toastify/dist/ReactToastify.css'
+import { toast } from 'react-toastify'
 
 const HContact = () => {
     const form = useRef();
-    const { addMessage } = usePortfolio();
+    const { addMessage, profile } = usePortfolio();
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [copied, setCopied] = useState(false);
+
+    const emailAddress = profile?.email || 'sathasivamb@gmail.com';
+    const linkedinUrl = profile?.linkedinUrl || 'https://www.linkedin.com/in/sathasivamb/';
+    const githubUrl = profile?.githubUrl || 'https://github.com/SathasivamB';
+
+    const handleCopyEmail = async () => {
+        try {
+            await navigator.clipboard.writeText(emailAddress);
+            setCopied(true);
+            toast.success(`Copied ${emailAddress} to clipboard!`, { autoClose: 2200 });
+            setTimeout(() => setCopied(false), 2500);
+        } catch {
+            window.location.href = `mailto:${emailAddress}`;
+        }
+    };
 
     const sendEmail = (e) => {
         e.preventDefault();
@@ -29,17 +44,19 @@ const HContact = () => {
             });
         }
 
-        const serviceId = (typeof process !== 'undefined' && process.env?.REACT_APP_EMAILJS_SERVICE_ID) ||
-            (typeof import.meta !== 'undefined' && import.meta.env?.VITE_EMAILJS_SERVICE_ID) ||
-            'service_f0wz497';
+        const serviceId = (typeof process !== 'undefined' && process.env?.REACT_APP_EMAILJS_SERVICE_ID) || '';
+        const templateId = (typeof process !== 'undefined' && process.env?.REACT_APP_EMAILJS_TEMPLATE_ID) || '';
+        const publicKey = (typeof process !== 'undefined' && process.env?.REACT_APP_EMAILJS_PUBLIC_KEY) || '';
 
-        const templateId = (typeof process !== 'undefined' && process.env?.REACT_APP_EMAILJS_TEMPLATE_ID) ||
-            (typeof import.meta !== 'undefined' && import.meta.env?.VITE_EMAILJS_TEMPLATE_ID) ||
-            'template_xe1hyrp';
-
-        const publicKey = (typeof process !== 'undefined' && process.env?.REACT_APP_EMAILJS_PUBLIC_KEY) ||
-            (typeof import.meta !== 'undefined' && import.meta.env?.VITE_EMAILJS_PUBLIC_KEY) ||
-            'E8Qn_Gnb3vOIWZ43j';
+        if (!serviceId || !templateId || !publicKey) {
+            toast.info('Inquiry saved to Admin Inbox! Email relay is not configured in environment variables.', {
+                position: 'top-right',
+                autoClose: 3500,
+            });
+            form.current?.reset();
+            setIsSubmitting(false);
+            return;
+        }
 
         emailjs.sendForm(serviceId, templateId, form.current, publicKey)
             .then(() => {
@@ -67,10 +84,38 @@ const HContact = () => {
 
     return (
         <div className='section'>
-            <ToastContainer />
             <div className="content">
                 <h1 className="h1">Contact</h1>
                 <h2 className="h2">Get in touch before I write another line of code!</h2>
+
+                <div className="recruiter-cards-grid">
+                    <button type="button" onClick={handleCopyEmail} className="recruiter-card">
+                        <span className="recruiter-card-label">
+                            {copied ? '✓ Copied to clipboard' : '📋 Direct Email (click to copy)'}
+                        </span>
+                        <span className="recruiter-card-value">{emailAddress}</span>
+                    </button>
+
+                    <a
+                        href={linkedinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="recruiter-card"
+                    >
+                        <span className="recruiter-card-label">💼 LinkedIn</span>
+                        <span className="recruiter-card-value">in/sathasivamb ↗</span>
+                    </a>
+
+                    <a
+                        href={githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="recruiter-card"
+                    >
+                        <span className="recruiter-card-label">💻 GitHub</span>
+                        <span className="recruiter-card-value">github.com/SathasivamB ↗</span>
+                    </a>
+                </div>
 
                 <form ref={form} onSubmit={sendEmail} className="contact-form">
                     <div className="form-group">
